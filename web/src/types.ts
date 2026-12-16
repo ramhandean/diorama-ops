@@ -12,7 +12,7 @@ export interface Tenant {
   position_z?: number;
   kuma_url?: string;
   health_url?: string;
-  status: 'up' | 'degraded' | 'down';
+  status: 'up' | 'degraded' | 'down' | 'unknown';
   active: number;
 }
 
@@ -23,8 +23,6 @@ export interface AvatarItem {
   tenantId: string;
   spawnTime: number;
   state: AvatarState;
-  targetPos: [number, number, number];
-  currentPos: [number, number, number];
 }
 
 export interface WSSnapshotTenant {
@@ -49,7 +47,7 @@ export interface WSLeaveMessage {
 export interface WSStatusMessage {
   t: 'status';
   tenant: string;
-  state: 'up' | 'degraded' | 'down';
+  state: 'up' | 'degraded' | 'down' | 'unknown';
 }
 
 export interface WSSnapMessage {
@@ -58,3 +56,10 @@ export interface WSSnapMessage {
 }
 
 export type WSMessage = WSEnterMessage | WSLeaveMessage | WSStatusMessage | WSSnapMessage;
+
+export const siteHealthLabel: Record<Tenant['status'], string> = {
+  up: 'Beroperasi',
+  degraded: 'Terganggu',
+  down: 'Tidak beroperasi',
+  unknown: 'Belum diperiksa',
+};
