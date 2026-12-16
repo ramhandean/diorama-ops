@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useCallback, useId, useRef } from 'react';
+import * as Dialog from '@radix-ui/react-dialog';
+import { useState, useEffect, useCallback, useId, useRef, type FormEvent, type ChangeEvent } from 'react';
 import {
-  Layers,
+  Shield,
   Plus,
   Trash2,
   Edit2,
@@ -17,6 +18,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Tenant } from '../types';
+import { Logo } from '../components/Logo';
 import { TenantAvatar } from '../components/TenantAvatar';
 import { ToastContainer, type ToastMessage } from '../components/Toast';
 import { ConfirmModal } from '../components/ConfirmModal';
@@ -79,8 +81,10 @@ export function AdminDashboard({
   });
   const [tokenInput, setTokenInput] = useState<string>('');
   const [tenants, setTenants] = useState<Tenant[]>([]);
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
   const [errorMsg, setErrorMsg] = useState<string>('');
+
+  const isAuthenticated = !!adminToken;
 
   // Custom Toast state
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -111,6 +115,8 @@ export function AdminDashboard({
   }
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [formData, setFormData] = useState<TenantFormData>(emptyForm);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
   const [uploadModalOpen, setUploadModalOpen] = useState<boolean>(false);
   const [uploadingTenant, setUploadingTenant] = useState<Tenant | null>(null);
@@ -132,15 +138,19 @@ export function AdminDashboard({
   const [promptCopiedId, setPromptCopiedId] = useState<string | null>(null);
   const [keyCopiedId, setKeyCopiedId] = useState<string | null>(null);
   const [connectModalTenant, setConnectModalTenant] = useState<Tenant | null>(null);
+  const getAuthHeaders = useCallback((extra: Record<string, string> = {}) => ({
+    ...extra,
+    Authorization: `Bearer ${adminToken}`,
+  }), [adminToken]);
 
   // Fetch admin tenants list
-  const fetchAdminTenants = useCallback(async (token: string) => {
-    if (!token) return;
+  const fetchAdminTenants = useCallback(async () => {
+    if (!isAuthenticated) return;
     setLoading(true);
     setErrorMsg('');
     try {
       const res = await fetch('/api/v1/admin/tenants', {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: getAuthHeaders(),
       });
       if (!res.ok) {
         if (res.status === 401) {
@@ -159,18 +169,21 @@ export function AdminDashboard({
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isAuthenticated, getAuthHeaders]);
 
   useEffect(() => {
-    if (adminToken) {
-      fetchAdminTenants(adminToken);
+    if (isAuthenticated) {
+      fetchAdminTenants();
     }
-  }, [adminToken, fetchAdminTenants]);
+  }, [isAuthenticated, fetchAdminTenants]);
 
-  function handleLogin(e: React.FormEvent) {
+  const isSelfHostedLimitReached = (tenants?.length ?? 0) >= 1;
+
+  function handleLogin(e: FormEvent) {
     e.preventDefault();
     if (!tokenInput.trim()) return;
     sessionStorage.setItem('diorama_admin_secret', tokenInput.trim());
+    setLoading(true);
     setAdminToken(tokenInput.trim());
   }
 
@@ -180,8 +193,6 @@ export function AdminDashboard({
     setTenants([]);
   }
 
-  const isSelfHostedLimitReached = (tenants?.length ?? 0) >= 1;
-
   // Open Create Modal
   function handleOpenCreate() {
     if (isSelfHostedLimitReached) {
@@ -189,6 +200,7 @@ export function AdminDashboard({
       return;
     }
     setFormData(emptyForm);
+    setSaveError('');
     setIsEditing(false);
     setEditModalOpen(true);
   }
@@ -211,13 +223,16 @@ export function AdminDashboard({
       health_url: t.health_url || '',
       use_favicon: t.use_favicon,
     });
+    setSaveError('');
     setIsEditing(true);
     setEditModalOpen(true);
   }
 
   // Save Tenant (Create or Update)
-  async function handleSaveTenant(e: React.FormEvent) {
+  async function handleSaveTenant(e: FormEvent) {
     e.preventDefault();
+    if (saving) return;
+    setSaveError('');
     const originsList = formData.origins
       .split(',')
       .map((s) => s.trim())
@@ -230,6 +245,7 @@ export function AdminDashboard({
       accent: formData.accent.trim(),
       origins: originsList,
       use_favicon: formData.use_favicon,
+      logo_path: isEditing ? tenants.find(tenant => tenant.id === formData.id)?.logo_path : undefined,
     };
 
     if (formData.position_x !== '') payload.position_x = parseFloat(formData.position_x);
@@ -243,28 +259,30 @@ export function AdminDashboard({
       : '/api/v1/admin/tenants';
     const method = isEditing ? 'PUT' : 'POST';
 
+    setSaving(true);
     try {
       const res = await fetch(url, {
         method,
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${adminToken}`,
-        },
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(payload),
       });
 
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        showToast(errData.error || 'Operasi gagal disimpan.', 'error');
+        setSaveError(errData.error || 'Operasi gagal disimpan.');
         return;
       }
 
+      const saved: Tenant = await res.json();
       closeEditModal();
-      fetchAdminTenants(adminToken);
+      if (!isEditing) setConnectModalTenant(saved);
+      fetchAdminTenants();
       showToast(isEditing ? 'Tenant berhasil diperbarui.' : 'Tenant baru berhasil ditambahkan.', 'success');
       onTenantsChanged?.();
     } catch {
-      showToast('Terjadi kesalahan jaringan.', 'error');
+      setSaveError('Koneksi gagal. Coba lagi.');
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -283,11 +301,11 @@ export function AdminDashboard({
     try {
       const res = await fetch(`/api/v1/admin/tenants/${encodeURIComponent(id)}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${adminToken}` },
+        headers: getAuthHeaders(),
       });
       if (res.ok) {
         showToast(`Tenant '${id}' berhasil dihapus.`, 'success');
-        fetchAdminTenants(adminToken);
+        fetchAdminTenants();
         onTenantsChanged?.();
       } else {
         showToast('Gagal menghapus tenant.', 'error');
@@ -300,7 +318,7 @@ export function AdminDashboard({
   }
 
   // Upload Logo
-  async function handleUploadLogo(e: React.FormEvent) {
+  async function handleUploadLogo(e: FormEvent) {
     e.preventDefault();
     if (!uploadingTenant || !selectedFile) return;
 
@@ -315,7 +333,7 @@ export function AdminDashboard({
     try {
       const res = await fetch(`/api/v1/admin/tenants/${uploadingTenant.id}/logo`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${adminToken}` },
+        headers: getAuthHeaders(),
         body: data,
       });
 
@@ -327,7 +345,7 @@ export function AdminDashboard({
 
       closeUploadModal();
       showToast('Logo berhasil diunggah.', 'success');
-      fetchAdminTenants(adminToken);
+      fetchAdminTenants();
       onTenantsChanged?.();
     } catch {
       setUploadError('Terjadi kesalahan koneksi.');
@@ -336,11 +354,11 @@ export function AdminDashboard({
 
   // Export JSON
   function handleExport() {
-    window.open(`/api/v1/admin/export?token=${encodeURIComponent(adminToken)}`, '_blank');
+    window.open(`/api/v1/admin/export?token=${encodeURIComponent(adminToken)}`, '_blank', 'noopener');
   }
 
   // Import JSON
-  async function handleImport(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handleImport(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -348,16 +366,13 @@ export function AdminDashboard({
       const content = await file.text();
       const res = await fetch('/api/v1/admin/import', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${adminToken}`,
-        },
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: content,
       });
       if (res.ok) {
         const result = await res.json();
         showToast(`Berhasil mengimpor ${result.imported} tenant.`, 'success');
-        fetchAdminTenants(adminToken);
+        fetchAdminTenants();
         onTenantsChanged?.();
       } else {
         const err = await res.json().catch(() => ({}));
@@ -410,16 +425,16 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
   }
 
   // Login Gate
-  if (!adminToken) {
+  if (!isAuthenticated) {
     return (
       <div className="w-full h-full flex items-center justify-center p-4 bg-background text-foreground">
         <div className="w-full max-w-sm p-6 rounded-lg bg-surface border border-border shadow-xl">
           <div className="flex items-center space-x-2.5 mb-4">
             <div className="w-8 h-8 rounded bg-surface-subtle border border-accent/40 flex items-center justify-center text-accent">
-              <Layers className="w-4 h-4" />
+              <Shield className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-foreground">Projects Portal</h2>
+              <h2 className="text-sm font-semibold text-foreground">Admin Portal</h2>
               <p className="text-xs text-foreground-muted">Otentikasi Rahasia Diperlukan</p>
             </div>
           </div>
@@ -453,7 +468,7 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded bg-accent hover:bg-accent-hover text-white text-xs font-medium transition-colors"
+                className="px-4 py-2 rounded bg-landing-signal hover:brightness-95 text-landing-ink text-xs font-medium transition-colors"
               >
                 Masuk
               </button>
@@ -466,7 +481,7 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
 
   return (
     <div className="w-full h-full flex flex-col bg-background text-foreground overflow-hidden font-sans">
-      {/* Header */}
+      {/* Admin Header */}
       <header className="px-4 sm:px-6 py-3 sm:py-3.5 bg-surface border-b border-border flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex items-center space-x-3">
           <button
@@ -477,14 +492,16 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
-          <div className="w-8 h-8 rounded-lg bg-accent/20 border border-accent/40 flex items-center justify-center text-accent shrink-0">
-            <Layers className="w-4 h-4" />
+          <div className="w-8 h-8 rounded-lg bg-[#161A1C] border border-[#394246] flex items-center justify-center shrink-0">
+            <Logo size={22} glow={false} />
           </div>
           <div className="min-w-0">
-            <h1 className="text-sm font-semibold text-foreground truncate">
-              DioramaOps Administration
-            </h1>
-            <p className="text-[11px] text-foreground-muted truncate">Kelola project, origin allowlist, dan setup telemetri</p>
+            <div className="flex items-center flex-wrap gap-1.5">
+              <h1 className="text-sm font-semibold text-foreground truncate">
+                DioramaOps Administration
+              </h1>
+            </div>
+            <p className="text-[11px] text-foreground-muted truncate">Kelola tenant, origin allowlist, dan setup telemetri</p>
           </div>
         </div>
 
@@ -524,19 +541,19 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
           <button
             onClick={handleOpenCreate}
             disabled={isSelfHostedLimitReached}
-            className={`min-h-[44px] flex items-center space-x-1.5 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors ${
+            className={`min-h-12 flex items-center space-x-1.5 px-3.5 py-2 rounded-md text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF] ${
               isSelfHostedLimitReached
-                ? 'bg-zinc-800 text-zinc-500 border border-zinc-700/60 cursor-not-allowed'
-                : 'bg-accent hover:bg-accent-hover text-white shadow-sm'
+                ? 'bg-[#2E3536] text-[#A5B0AC] border border-[#394246] cursor-not-allowed'
+                : 'bg-[#D9F485] hover:bg-[#E6FAAA] text-[#1B230C]'
             }`}
             title={
               isSelfHostedLimitReached
                 ? 'Batas 1 project (Self-Host) tercapai. Jalankan instance baru untuk project lain.'
-                : 'Tambah Tenant'
+                : 'Tambah Proyek'
             }
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Tambah Tenant</span>
+            <span>Tambah Proyek</span>
           </button>
 
           <button
@@ -550,10 +567,11 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
 
       {/* Main Body Table */}
       <main className="flex-1 overflow-y-auto p-6 max-w-7xl mx-auto w-full">
+        {/* Free Tier Quota Reached Banner */}
         {/* Self-Host Isolation Banner */}
         <div className="mb-4 p-4 rounded-lg border border-sky-500/30 bg-sky-950/20 text-xs flex items-start space-x-3">
           <div className="p-1.5 rounded bg-sky-500/10 border border-sky-500/30 text-sky-400 mt-0.5 shrink-0">
-            <Layers className="w-4 h-4" />
+            <Shield className="w-4 h-4" />
           </div>
           <div className="flex-1">
             <div className="flex items-center space-x-2">
@@ -563,7 +581,7 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
               </span>
             </div>
             <p className="text-zinc-300 text-[11px] mt-1 leading-relaxed">
-              Instance ini didedikasikan untuk isolasi 1 project secara privat di server lokal atau VPS Anda. Untuk memonitor project website lain, jalankan instance container baru atau hubungkan ke DioramaOps Cloud.
+              Instance ini didedikasikan untuk isolasi 1 project secara privat di server lokal atau VPS Anda. Untuk memonitor project website lain, jalankan instance container baru.
             </p>
           </div>
         </div>
@@ -572,20 +590,25 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
           <div className="h-64 flex items-center justify-center text-xs text-foreground-muted">
             Memuat daftar tenant...
           </div>
+        ) : errorMsg ? (
+          <div className="space-y-2 text-sm" role="status">
+            <p>{errorMsg}</p>
+            <button onClick={() => void fetchAdminTenants()} className="min-h-12 rounded-md border border-border px-4">Coba lagi</button>
+          </div>
         ) : (tenants?.length ?? 0) === 0 ? (
           <div className="h-64 flex flex-col items-center justify-center text-center p-6 border border-dashed border-border rounded-lg">
             <Globe className="w-8 h-8 text-foreground-dim mb-2" />
-            <p className="text-sm font-medium text-foreground">Belum ada tenant</p>
+            <p className="text-sm font-medium text-foreground">Belum ada project terdaftar</p>
             <p className="text-xs text-foreground-muted mt-1 mb-4">
-              Daftarkan website pertama Anda untuk ditampilkan di diorama 3D.
+              Daftarkan website pertama Anda atau import langsung dari file konfigurasi JSON.
             </p>
             <div className="flex items-center space-x-3">
               <button
                 onClick={handleOpenCreate}
-                className="px-3 py-1.5 rounded bg-accent hover:bg-accent-hover text-white text-xs font-medium flex items-center space-x-1.5 transition-colors"
+                className="px-3 py-1.5 rounded bg-landing-signal hover:brightness-95 text-landing-ink text-xs font-medium flex items-center space-x-1.5 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Tambah Tenant Manual</span>
+                <span>Tambah Project Manual</span>
               </button>
               <label
                 htmlFor={fileInputId}
@@ -656,7 +679,7 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
                       <div className="flex items-center space-x-2 min-w-0">
                         <span className="text-[11px] text-foreground-muted font-medium shrink-0">Site Key:</span>
                         <code className="text-[11px] text-foreground font-mono truncate">
-                          {siteKey ? `${siteKey.substring(0, 12)}...` : 'n/a'}
+                          {siteKey ? `${siteKey.substring(0, 16)}...` : 'n/a'}
                         </code>
                       </div>
                       <button
@@ -747,192 +770,177 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
 
             {/* Desktop Table View */}
             <div className="hidden md:block border border-border rounded-lg overflow-x-auto bg-surface">
-              <table className="w-full text-left text-xs border-collapse">
-                <thead>
-                  <tr className="border-b border-border bg-surface-subtle text-foreground-muted">
-                    <th className="py-3 px-4 font-medium">Tenant</th>
-                    <th className="py-3 px-4 font-medium">Site Key</th>
-                    <th className="py-3 px-4 font-medium">Aksen</th>
-                    <th className="py-3 px-4 font-medium">Status & Live</th>
-                    <th className="py-3 px-4 font-medium text-right">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {tenants.map((t) => {
-                    const siteKey = t.site_key || '';
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-border bg-surface-subtle text-foreground-muted">
+                  <th className="py-3 px-4 font-medium">Tenant</th>
+                  <th className="py-3 px-4 font-medium">Site Key</th>
+                  <th className="py-3 px-4 font-medium">Aksen</th>
+                  <th className="py-3 px-4 font-medium">Status & Live</th>
+                  <th className="py-3 px-4 font-medium text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {tenants.map((t) => {
+                  const siteKey = t.site_key || '';
 
-                    return (
-                      <tr key={t.id} className="hover:bg-surface-subtle/50 transition-colors">
-                        <td className="py-3 px-4">
-                          <div className="flex items-center space-x-3">
-                            <TenantAvatar
-                              id={t.id}
-                              name={t.name}
-                              accent={t.accent}
-                              logoPath={t.logo_path}
-                              useFavicon={t.use_favicon}
-                              size="sm"
-                            />
-                            <div>
-                              <div className="font-semibold text-foreground flex items-center space-x-1.5">
-                                <span>{t.name}</span>
-                                <span className="text-[10px] text-foreground-dim font-mono">({t.id})</span>
-                              </div>
-                              <a
-                                href={t.url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="text-[11px] text-foreground-muted hover:text-accent flex items-center space-x-1 truncate max-w-[200px]"
-                              >
-                                <span>{t.url.replace(/^https?:\/\//, '')}</span>
-                                <ExternalLink className="w-2.5 h-2.5" />
-                              </a>
+                  return (
+                    <tr key={t.id} className="hover:bg-surface-subtle/50 transition-colors">
+                      <td className="py-3 px-4">
+                        <div className="flex items-center space-x-3">
+                          <TenantAvatar
+                            id={t.id}
+                            name={t.name}
+                            accent={t.accent}
+                            logoPath={t.logo_path}
+                            useFavicon={t.use_favicon}
+                            size="sm"
+                          />
+                          <div>
+                            <div className="font-semibold text-foreground flex items-center space-x-1.5">
+                              <span>{t.name}</span>
+                              <span className="text-[10px] text-foreground-dim font-mono">({t.id})</span>
                             </div>
+                            <a
+                              href={t.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-[11px] text-foreground-muted hover:text-accent flex items-center space-x-1 truncate max-w-[200px]"
+                            >
+                              <span>{t.url.replace(/^https?:\/\//, '')}</span>
+                              <ExternalLink className="w-2.5 h-2.5" />
+                            </a>
                           </div>
-                        </td>
+                        </div>
+                      </td>
 
-                        <td className="py-3 px-4">
-                          <div className="flex items-center space-x-2">
-                            <code className="px-2 py-0.5 rounded bg-surface-subtle border border-border text-[11px] text-foreground font-mono">
-                              {siteKey ? `${siteKey.substring(0, 12)}...` : 'n/a'}
-                            </code>
-                            <button
-                              onClick={() => handleCopySiteKey(t)}
-                              className="p-1 rounded hover:bg-surface-subtle text-foreground-dim hover:text-foreground"
-                              title="Salin Site Key"
-                            >
-                              {keyCopiedId === t.id ? (
-                                <Check className="w-3.5 h-3.5 text-emerald-400" />
-                              ) : (
-                                <Copy className="w-3.5 h-3.5" />
-                              )}
-                            </button>
-                          </div>
-                        </td>
+                      <td className="py-3 px-4">
+                        <div className="flex items-center space-x-2">
+                          <code className="px-2 py-0.5 rounded bg-surface-subtle border border-border text-[11px] text-foreground font-mono">
+                            {siteKey ? `${siteKey.substring(0, 10)}...` : 'n/a'}
+                          </code>
+                          <button
+                            onClick={() => handleCopySiteKey(t)}
+                            className="p-1 rounded hover:bg-surface-subtle text-foreground-dim hover:text-foreground"
+                            title="Salin Site Key"
+                          >
+                            {keyCopiedId === t.id ? (
+                              <Check className="w-3.5 h-3.5 text-emerald-400" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        </div>
+                      </td>
 
-                        <td className="py-3 px-4">
-                          <div className="flex items-center space-x-2">
-                            <span
-                              className="w-3 h-3 rounded-full border border-white/20"
-                              style={{ backgroundColor: t.accent }}
-                            />
-                            <span className="font-mono text-[11px] text-foreground-muted">{t.accent}</span>
-                          </div>
-                        </td>
+                      <td className="py-3 px-4">
+                        <div className="flex items-center space-x-2">
+                          <span
+                            className="w-3 h-3 rounded-full border border-white/20"
+                            style={{ backgroundColor: t.accent }}
+                          />
+                          <span className="font-mono text-[11px] text-foreground-muted">{t.accent}</span>
+                        </div>
+                      </td>
 
-                        <td className="py-3 px-4">
-                          <div className="flex items-center space-x-2">
-                            <span
-                              className={`w-2 h-2 rounded-full ${
-                                t.status === 'up'
-                                  ? 'bg-emerald-500'
-                                  : t.status === 'degraded'
-                                  ? 'bg-amber-500'
-                                  : 'bg-rose-500'
-                              }`}
-                            />
-                            <span className="capitalize text-foreground-muted">{t.status}</span>
-                            <span className="text-foreground-dim">·</span>
-                            <span className="font-semibold text-foreground">{t.active} live</span>
-                          </div>
-                        </td>
+                      <td className="py-3 px-4">
+                        <div className="flex items-center space-x-2">
+                          <span
+                            className={`w-2 h-2 rounded-full ${
+                              t.status === 'up'
+                                ? 'bg-emerald-500'
+                                : t.status === 'degraded'
+                                ? 'bg-amber-500'
+                                : 'bg-rose-500'
+                            }`}
+                          />
+                          <span className="capitalize text-foreground-muted">{t.status}</span>
+                          <span className="text-foreground-dim">·</span>
+                          <span className="font-semibold text-foreground">{t.active} live</span>
+                        </div>
+                      </td>
 
-                        <td className="py-3 px-4 text-right">
-                          <div className="flex items-center justify-end space-x-1.5">
-                            {/* Connect / Setup Modal */}
-                            <button
-                              onClick={() => setConnectModalTenant(t)}
-                              className="flex items-center space-x-1 px-2.5 py-1 rounded bg-blue-950/60 hover:bg-blue-900/60 border border-blue-800/50 text-[11px] text-blue-300 font-medium transition-colors"
-                              title="Buka panduan setup & cuplikan script"
-                            >
-                              <Code2 className="w-3 h-3" />
-                              <span>Connect</span>
-                            </button>
+                      <td className="py-3 px-4 text-right">
+                        <div className="flex items-center justify-end space-x-1.5">
+                          {/* Connect / Setup Modal */}
+                          <button
+                            onClick={() => setConnectModalTenant(t)}
+                            className="flex items-center space-x-1 px-2.5 py-1 rounded bg-blue-950/60 hover:bg-blue-900/60 border border-blue-800/50 text-[11px] text-blue-300 font-medium transition-colors"
+                            title="Buka panduan setup & cuplikan script"
+                          >
+                            <Code2 className="w-3 h-3" />
+                            <span>Connect</span>
+                          </button>
 
-                            {/* Copy Agent Setup Prompt */}
-                            <button
-                              onClick={() => handleCopyAgentPrompt(t)}
-                              className="flex items-center space-x-1 px-2 py-1 rounded bg-surface-subtle hover:bg-surface-muted border border-border text-[11px] text-accent transition-colors"
-                              title="Salin Agent Setup Prompt untuk AI coding agent"
-                            >
-                              {promptCopiedId === t.id ? (
-                                <>
-                                  <Check className="w-3 h-3 text-emerald-400" />
-                                  <span className="text-emerald-400">Tersalin!</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Sparkles className="w-3 h-3" />
-                                  <span>Prompt AI</span>
-                                </>
-                              )}
-                            </button>
+                          {/* Copy Agent Setup Prompt */}
+                          <button
+                            onClick={() => handleCopyAgentPrompt(t)}
+                            className="flex items-center space-x-1 px-2 py-1 rounded bg-surface-subtle hover:bg-surface-muted border border-border text-[11px] text-accent transition-colors"
+                            title="Salin Agent Setup Prompt untuk AI coding agent"
+                          >
+                            {promptCopiedId === t.id ? (
+                              <>
+                                <Check className="w-3 h-3 text-emerald-400" />
+                                <span className="text-emerald-400">Tersalin!</span>
+                              </>
+                            ) : (
+                              <>
+                                <Sparkles className="w-3 h-3" />
+                                <span>Prompt AI</span>
+                              </>
+                            )}
+                          </button>
 
-                            {/* Upload Logo */}
-                            <button
-                              onClick={() => {
-                                setUploadingTenant(t);
-                                setSelectedFile(null);
-                                setUploadError('');
-                                setUploadModalOpen(true);
-                              }}
-                              className="p-1.5 rounded hover:bg-surface-subtle text-foreground-dim hover:text-foreground"
-                              title="Upload Logo (PNG/WebP/SVG)"
-                            >
-                              <Upload className="w-3.5 h-3.5" />
-                            </button>
+                          {/* Upload Logo */}
+                          <button
+                            onClick={() => {
+                              setUploadingTenant(t);
+                              setSelectedFile(null);
+                              setUploadError('');
+                              setUploadModalOpen(true);
+                            }}
+                            className="p-1.5 rounded hover:bg-surface-subtle text-foreground-dim hover:text-foreground"
+                            title="Upload Logo (PNG/WebP/SVG)"
+                          >
+                            <Upload className="w-3.5 h-3.5" />
+                          </button>
 
-                            {/* Edit */}
-                            <button
-                              onClick={() => handleOpenEdit(t)}
-                              className="p-1.5 rounded hover:bg-surface-subtle text-foreground-dim hover:text-foreground"
-                              title="Edit Tenant"
-                            >
-                              <Edit2 className="w-3.5 h-3.5" />
-                            </button>
+                          {/* Edit */}
+                          <button
+                            onClick={() => handleOpenEdit(t)}
+                            className="p-1.5 rounded hover:bg-surface-subtle text-foreground-dim hover:text-foreground"
+                            title="Edit Tenant"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
 
-                            {/* Delete */}
-                            <button
-                              onClick={() => handleDelete(t.id)}
-                              className="p-1.5 rounded hover:bg-surface-subtle text-foreground-dim hover:text-rose-400"
-                              title="Hapus Tenant"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                          {/* Delete */}
+                          <button
+                            onClick={() => handleDelete(t.id)}
+                            className="p-1.5 rounded hover:bg-surface-subtle text-foreground-dim hover:text-rose-400"
+                            title="Hapus Tenant"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
           </>
         )}
       </main>
 
       {/* Modal: Create/Edit Tenant */}
-      {editModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px]"
-          onClick={closeEditModal}
-        >
-          <div
-            className="w-full max-w-lg p-6 rounded-lg bg-[#0c0c0f] border border-zinc-800 text-foreground overflow-y-auto max-h-[90vh]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-semibold text-foreground">
-                {isEditing ? `Edit Tenant: ${formData.id}` : 'Tambah Tenant Baru'}
-              </h3>
-              <button
-                onClick={closeEditModal}
-                className="p-1 rounded text-foreground-dim hover:text-foreground"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
+      <Dialog.Root open={editModalOpen && !loading && !errorMsg && (isEditing || !isSelfHostedLimitReached)} onOpenChange={open => { if (!open && !saving) closeEditModal(); }}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border border-[#394246] bg-[#1B2023] p-6 text-[#F1F4EF]">
+            <Dialog.Title className="text-2xl font-bold">{isEditing ? 'Edit proyek' : 'Tambah proyek'}</Dialog.Title>
+            <Dialog.Description className="mb-6 mt-2 text-sm text-[#A5B0AC]">Atur situs, origin yang diizinkan, dan tampilan di kanvas.</Dialog.Description>
             <form onSubmit={handleSaveTenant} className="space-y-3.5 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -954,7 +962,7 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
                     required
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="misal: My Cloud App"
+                    placeholder="misal: Situs Utama"
                     className="w-full px-3 py-1.5 rounded bg-surface-subtle border border-border text-foreground"
                   />
                 </div>
@@ -1034,6 +1042,19 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
                 />
               </div>
 
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block text-foreground-muted">
+                  Uptime Kuma URL
+                  <input type="url" value={formData.kuma_url} onChange={e => setFormData({ ...formData, kuma_url: e.target.value })}
+                    className="mt-1 w-full rounded border border-border bg-surface-subtle px-3 py-1.5 text-foreground" />
+                </label>
+                <label className="block text-foreground-muted">
+                  Health Check URL
+                  <input type="url" value={formData.health_url} onChange={e => setFormData({ ...formData, health_url: e.target.value })}
+                    className="mt-1 w-full rounded border border-border bg-surface-subtle px-3 py-1.5 text-foreground" />
+                </label>
+              </div>
+
               <div className="grid grid-cols-3 gap-2">
                 <div>
                   <label className="block text-foreground-muted mb-1">Posisi X (Opt)</label>
@@ -1070,25 +1091,17 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-border flex justify-end space-x-2">
-                <button
-                  type="button"
-                  onClick={() => setEditModalOpen(false)}
-                  className="px-3 py-1.5 rounded border border-border hover:bg-surface-subtle text-foreground-dim"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-1.5 rounded bg-accent hover:bg-accent-hover text-white font-medium"
-                >
-                  Simpan Tenant
+              {saveError && <p role="alert" className="text-sm text-[#FFAEA8]">{saveError}</p>}
+              <div className="flex flex-wrap justify-end gap-2">
+                <button type="button" disabled={saving} onClick={closeEditModal} className="min-h-12 rounded-md border border-[#687671] px-4">Batal</button>
+                <button type="submit" disabled={saving} className="min-h-12 rounded-md bg-[#D9F485] px-4 font-semibold text-[#1B230C] disabled:opacity-60">
+                  {saving ? 'Menyimpan…' : isEditing ? 'Simpan proyek' : 'Simpan dan lanjutkan'}
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
 
       {/* Modal: Upload Logo */}
       {uploadModalOpen && uploadingTenant && (
@@ -1209,7 +1222,7 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
                 <button
                   type="submit"
                   disabled={!selectedFile}
-                  className="px-4 py-1.5 rounded bg-accent hover:bg-accent-hover text-white font-medium disabled:opacity-50"
+                  className="px-4 py-1.5 rounded bg-landing-signal hover:brightness-95 text-landing-ink font-medium disabled:opacity-50"
                 >
                   Upload & Pasang
                 </button>
@@ -1236,6 +1249,7 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
 
       {/* Quick Connect & Setup Guide Modal */}
       <ConnectModal
+        key={connectModalTenant?.id}
         tenant={connectModalTenant}
         onClose={() => setConnectModalTenant(null)}
         onCopyPrompt={handleCopyAgentPrompt}

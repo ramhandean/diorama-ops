@@ -1,3 +1,4 @@
+import * as Dialog from '@radix-ui/react-dialog';
 import React, { useState } from 'react';
 import {
   X,
@@ -6,7 +7,6 @@ import {
   Copy,
   Check,
   ExternalLink,
-  ShieldCheck,
 } from 'lucide-react';
 import { Tenant } from '../types';
 import { TenantAvatar } from '../components/TenantAvatar';
@@ -20,7 +20,7 @@ interface ConnectModalProps {
   keyCopied: boolean;
 }
 
-type FrameworkTab = 'html' | 'nextjs' | 'vue';
+type FrameworkTab = 'html' | 'nextjs' | 'vue' | 'ai';
 
 export const ConnectModal: React.FC<ConnectModalProps> = ({
   tenant,
@@ -32,13 +32,13 @@ export const ConnectModal: React.FC<ConnectModalProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<FrameworkTab>('html');
   const [snippetCopied, setSnippetCopied] = useState(false);
-
+  const [copyError, setCopyError] = useState(false);
   if (!tenant) return null;
 
-  const siteKey = (tenant as unknown as Record<string, string>)['site_key'] || '';
-  const origin = typeof window !== 'undefined' ? window.location.origin : 'https://diorama-ops.engineroom.my.id';
+  const siteKey = tenant.site_key || '';
+  const origin = window.location.origin;
 
-  const snippets: Record<FrameworkTab, { label: string; code: string; desc: string }> = {
+  const snippets: Record<Exclude<FrameworkTab, 'ai'>, { label: string; code: string; desc: string }> = {
     html: {
       label: 'HTML / PHP / Laravel / Astro / Vite SPA',
       code: `<!-- Tambahkan tag script ini ke dalam <head> atau sebelum </body> -->\n<script defer src="${origin}/m.js" data-key="${siteKey}"></script>`,
@@ -56,26 +56,26 @@ export const ConnectModal: React.FC<ConnectModalProps> = ({
     },
   };
 
-  const handleCopySnippet = () => {
-    navigator.clipboard.writeText(snippets[activeTab].code);
-    setSnippetCopied(true);
-    setTimeout(() => setSnippetCopied(false), 2000);
+  const handleCopySnippet = async () => {
+    if (activeTab === 'ai') return;
+    setCopyError(false);
+    try {
+      await navigator.clipboard.writeText(snippets[activeTab].code);
+      setSnippetCopied(true);
+      setTimeout(() => setSnippetCopied(false), 2000);
+    } catch {
+      setCopyError(true);
+    }
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="connect-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-150"
-      onClick={onClose}
-    >
-      <div
-        className="relative w-full max-w-2xl max-h-[90dvh] bg-[#0d0e14] border border-zinc-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden text-zinc-100 font-sans text-left"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <Dialog.Root open onOpenChange={open => { if (!open) onClose(); }}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
+        <Dialog.Content aria-describedby={undefined}
+          className="fixed left-1/2 top-1/2 z-50 flex max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg border border-[#394246] bg-[#1B2023] text-left">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-800/80 bg-[#09090b]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#394246] bg-[#161A1C]">
           <div className="flex items-center space-x-3 min-w-0">
             <TenantAvatar
               id={tenant.id}
@@ -87,9 +87,9 @@ export const ConnectModal: React.FC<ConnectModalProps> = ({
             />
             <div className="min-w-0">
               <div className="flex items-center space-x-2 truncate">
-                <h2 id="connect-modal-title" className="text-sm sm:text-base font-semibold text-white truncate">
-                  Setup & Hubungkan: {tenant.name}
-                </h2>
+                <Dialog.Title className="text-sm font-semibold text-[#F1F4EF] sm:text-base">
+                  Pasang tracker · {tenant.name}
+                </Dialog.Title>
                 <span className="text-[10px] text-zinc-400 font-mono px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800">
                   {tenant.id}
                 </span>
@@ -116,168 +116,134 @@ export const ConnectModal: React.FC<ConnectModalProps> = ({
         </div>
 
         {/* Content Body */}
-        <div className="p-5 overflow-y-auto space-y-6 text-xs text-zinc-300">
+        <div className="p-5 overflow-y-auto space-y-6 text-xs text-[#F1F4EF]">
           {/* Site Key Quick Bar */}
-          <div className="p-3 rounded-xl bg-[#12131a] border border-zinc-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="p-3 rounded-lg bg-[#161A1C] border border-[#394246] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="min-w-0 space-y-0.5">
-              <span className="text-[11px] text-zinc-400 font-medium">Public Site Key Project:</span>
-              <div className="font-mono text-xs text-white select-all break-all">{siteKey || 'n/a'}</div>
+              <span className="text-[11px] text-[#A5B0AC] font-medium">Public Site Key Project:</span>
+              <div className="font-mono text-xs text-[#F1F4EF] select-all break-all">{siteKey || 'n/a'}</div>
             </div>
             <button
               onClick={() => onCopySiteKey(tenant)}
-              className="min-h-[36px] px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-200 text-xs font-medium flex items-center justify-center space-x-1.5 transition-colors shrink-0"
+              className="min-h-12 px-3 py-1.5 rounded-md bg-[#1B2023] hover:bg-[#131619] border border-[#687671] text-[#F1F4EF] text-xs font-medium flex items-center justify-center space-x-1.5 transition-colors shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF]"
             >
               {keyCopied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  <span className="text-emerald-400">Site Key Disalin</span>
+                  <Check className="w-3.5 h-3.5 text-[#A9D8AB]" />
+                  <span className="text-[#A9D8AB]">Site Key Disalin</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5 text-zinc-400" />
+                  <Copy className="w-3.5 h-3.5 text-[#A5B0AC]" />
                   <span>Salin Site Key</span>
                 </>
               )}
             </button>
           </div>
 
-          {/* Option 1: AI Prompt Fast-Track (Recommended) */}
-          <div className="p-4 rounded-xl bg-purple-950/20 border border-purple-800/40 space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <div className="p-1.5 rounded-lg bg-purple-900/40 border border-purple-700/40 text-purple-300">
-                  <Sparkles className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-xs sm:text-sm text-white flex items-center space-x-1.5">
-                    <span>Opsi 1: Otomatis via AI Coding Assistant</span>
-                    <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-purple-900/80 text-purple-200 border border-purple-700/50">
-                      Rekomendasi
-                    </span>
-                  </h3>
-                  <p className="text-[11px] text-zinc-400">
-                    Salin prompt dan tempelkan langsung ke Cursor, Claude Code, GitHub Copilot, atau ChatGPT.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <button
-              onClick={() => onCopyPrompt(tenant)}
-              className="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-medium text-xs flex items-center justify-center space-x-2 transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
-            >
-              {promptCopied ? (
-                <>
-                  <Check className="w-4 h-4 text-emerald-300" />
-                  <span>Prompt AI Tersalin ke Clipboard!</span>
-                </>
-              ) : (
-                <>
-                  <Sparkles className="w-4 h-4" />
-                  <span>Salin Prompt Integrasi AI</span>
-                </>
-              )}
-            </button>
-          </div>
-
-          {/* Option 2: Manual Script Tag */}
-          <div className="p-4 rounded-xl bg-[#12131a] border border-zinc-800/90 space-y-3">
+          {/* Tracker Integration Tabs */}
+          <div className="p-4 rounded-lg bg-[#161A1C] border border-[#394246] space-y-3">
             <div className="flex items-center space-x-2">
-              <div className="p-1.5 rounded-lg bg-blue-950/40 border border-blue-800/30 text-blue-400">
+              <div className="p-1.5 rounded-md bg-[#1B2023] border border-[#394246] text-[#B7D9FF]">
                 <Code2 className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="font-semibold text-xs sm:text-sm text-white">
-                  Opsi 2: Pasang Manual (1 Baris Kode)
+                <h3 className="font-semibold text-xs sm:text-sm text-[#F1F4EF]">
+                  Pasang kode tracker
                 </h3>
-                <p className="text-[11px] text-zinc-400">Pilih framework dan sisipkan tag telemetri ke project Anda.</p>
+                <p className="text-[11px] text-[#A5B0AC]">Pilih framework atau salin instruksi untuk asisten coding.</p>
               </div>
             </div>
 
             {/* Framework Tabs */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-b border-zinc-800/80 pb-2.5">
-              <div className="flex items-center space-x-1.5">
-                {(['html', 'nextjs', 'vue'] as FrameworkTab[]).map((tab) => (
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-b border-[#394246] pb-2.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(['html', 'nextjs', 'vue', 'ai'] as FrameworkTab[]).map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
-                    className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                    className={`min-h-12 px-3 py-1.5 rounded-md text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF] ${
                       activeTab === tab
-                        ? 'bg-blue-600 text-white'
-                        : 'text-zinc-400 hover:text-white hover:bg-zinc-800/60'
+                        ? 'bg-[#D9F485] text-[#1B230C] font-semibold'
+                        : 'text-[#A5B0AC] hover:text-[#F1F4EF] hover:bg-[#1B2023]'
                     }`}
                   >
-                    {tab === 'html' ? 'HTML / Astro' : tab === 'nextjs' ? 'Next.js' : 'Nuxt / Vue 3'}
+                    {tab === 'html' ? 'HTML / Astro' : tab === 'nextjs' ? 'Next.js' : tab === 'vue' ? 'Nuxt / Vue 3' : 'Asisten coding'}
                   </button>
                 ))}
               </div>
 
-              <button
-                onClick={handleCopySnippet}
-                className="min-h-[34px] px-2.5 py-1 rounded-md bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-300 hover:text-white text-xs flex items-center space-x-1.5 transition-colors"
-              >
-                {snippetCopied ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
-                    <span className="text-emerald-400">Disalin</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3.5 h-3.5" />
-                    <span>Salin Kode</span>
-                  </>
-                )}
-              </button>
+              {activeTab !== 'ai' && (
+                <button
+                  onClick={handleCopySnippet}
+                  className="min-h-12 px-3 py-1 rounded-md bg-[#1B2023] hover:bg-[#131619] border border-[#687671] text-[#F1F4EF] text-xs flex items-center space-x-1.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF]"
+                >
+                  {snippetCopied ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-[#A9D8AB]" />
+                      <span className="text-[#A9D8AB]">Disalin</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Salin Kode</span>
+                    </>
+                  )}
+                </button>
+              )}
             </div>
 
-            {/* Code Snippet Box */}
-            <pre className="p-3.5 rounded-xl bg-zinc-950 border border-zinc-800/90 font-mono text-[11px] text-zinc-200 overflow-x-auto leading-relaxed">
-              {snippets[activeTab].code}
-            </pre>
-            <p className="text-[11px] text-zinc-500">{snippets[activeTab].desc}</p>
+            {activeTab === 'ai' ? (
+              <div className="space-y-3 pt-1">
+                <p className="text-xs text-[#A5B0AC]">
+                  Salin instruksi ini dan tempelkan ke asisten coding (Cursor, Claude Code, Copilot, atau ChatGPT) untuk memasang tracker secara manual.
+                </p>
+                <button
+                  onClick={() => onCopyPrompt(tenant)}
+                  className="w-full min-h-12 px-4 py-2.5 rounded-md bg-[#D9F485] hover:bg-[#E6FAAA] text-[#1B230C] font-semibold text-xs flex items-center justify-center space-x-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF]"
+                >
+                  {promptCopied ? (
+                    <>
+                      <Check className="w-4 h-4" />
+                      <span>Instruksi Tersalin</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-4 h-4" />
+                      <span>Salin instruksi asisten coding</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            ) : (
+              <>
+                {/* Code Snippet Box */}
+                <pre className="p-3.5 rounded-md bg-[#131619] border border-[#394246] font-mono text-[11px] text-[#F1F4EF] overflow-x-auto leading-relaxed">
+                  {snippets[activeTab].code}
+                </pre>
+                <p className="text-[11px] text-[#A5B0AC]">{snippets[activeTab].desc}</p>
+              </>
+            )}
           </div>
 
-          {/* Verification & Live Test Checklist */}
-          <div className="p-4 rounded-xl bg-[#12131a] border border-zinc-800/90 space-y-2.5">
-            <h4 className="font-semibold text-xs text-white flex items-center space-x-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <span>Langkah Verifikasi Koneksi</span>
-            </h4>
-            <ul className="space-y-1.5 text-xs text-zinc-300">
-              <li className="flex items-start space-x-2">
-                <span className="w-4 h-4 rounded-full bg-zinc-800 text-zinc-400 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                  1
-                </span>
-                <span>
-                  Pastikan domain origin website Anda (<code className="text-zinc-200">{tenant.url}</code>) sudah terdaftar di allowlist origin tenant.
-                </span>
-              </li>
-              <li className="flex items-start space-x-2">
-                <span className="w-4 h-4 rounded-full bg-zinc-800 text-zinc-400 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                  2
-                </span>
-                <span>Deploy atau jalankan website Anda di browser (localhost atau domain live).</span>
-              </li>
-              <li className="flex items-start space-x-2">
-                <span className="w-4 h-4 rounded-full bg-zinc-800 text-zinc-400 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                  3
-                </span>
-                <span>Kembali ke Diorama 3D DioramaOps: avatar pengunjung akan langsung berjalan masuk ke booth Anda!</span>
-              </li>
-            </ul>
-          </div>
+          {copyError && <p role="alert" className="text-sm text-[#FFAEA8]">Kode gagal disalin. Pilih dan salin kode secara manual.</p>}
+          <section className="space-y-3 rounded-lg border border-[#394246] bg-[#1B2023] p-4">
+            <h3 className="text-sm font-semibold">Hubungkan tracker</h3>
+            <p className="text-sm text-[#A5B0AC]">Pasang kode, deploy, lalu buka situs dari origin yang terdaftar.</p>
+          </section>
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-zinc-800/80 bg-[#09090b] flex items-center justify-end">
+        <div className="px-5 py-3 border-t border-[#394246] bg-[#161A1C] flex items-center justify-end">
           <button
             onClick={onClose}
-            className="min-h-[40px] px-4 py-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-200 text-xs font-medium transition-colors"
+            className="min-h-12 px-4 py-2 rounded-md bg-[#1B2023] hover:bg-[#131619] border border-[#687671] text-[#F1F4EF] text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF]"
           >
             Selesai
           </button>
         </div>
-      </div>
-    </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 };

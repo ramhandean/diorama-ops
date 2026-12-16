@@ -1,4 +1,5 @@
-import { Tenant } from '../types';
+import * as Dialog from '@radix-ui/react-dialog';
+import { Tenant, siteHealthLabel } from '../types';
 import { TenantAvatar } from '../components/TenantAvatar';
 import { X, ExternalLink, Users, Activity, Globe } from 'lucide-react';
 
@@ -13,18 +14,11 @@ export function TenantDetailModal({ tenant, onClose }: TenantDetailModalProps) {
   const accentColor = tenant.accent || '#3b82f6';
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[2px] animate-fade-in"
-      onClick={onClose}
-    >
-      <div
-        className="relative w-full max-w-md p-6 rounded-lg bg-[#0c0c0f] border border-zinc-800 text-foreground"
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          borderTopColor: accentColor,
-          borderTopWidth: '2px',
-        }}
-      >
+    <Dialog.Root open onOpenChange={open => { if (!open) onClose(); }}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
+        <Dialog.Content aria-describedby={undefined}
+          className="fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border border-[#394246] bg-[#1B2023] p-6 text-[#F1F4EF]">
         <button
           onClick={onClose}
           className="absolute top-4 right-4 p-2 rounded-md hover:bg-surface-subtle text-foreground-dim hover:text-foreground transition-colors"
@@ -43,7 +37,7 @@ export function TenantDetailModal({ tenant, onClose }: TenantDetailModalProps) {
             size="lg"
           />
           <div>
-            <h2 className="text-base font-semibold text-foreground">{tenant.name}</h2>
+            <Dialog.Title className="text-base font-semibold text-foreground">{tenant.name}</Dialog.Title>
             <div className="flex items-center space-x-2 mt-0.5 text-xs text-foreground-muted">
               <span
                 className={`w-2 h-2 rounded-full ${
@@ -51,10 +45,10 @@ export function TenantDetailModal({ tenant, onClose }: TenantDetailModalProps) {
                     ? 'bg-emerald-500'
                     : tenant.status === 'degraded'
                     ? 'bg-amber-500'
-                    : 'bg-rose-500'
+                    : tenant.status === 'down' ? 'bg-rose-500' : 'bg-zinc-500'
                 }`}
               />
-              <span className="capitalize">{tenant.status}</span>
+              <span className="capitalize">{siteHealthLabel[tenant.status]}</span>
             </div>
           </div>
         </div>
@@ -92,7 +86,7 @@ export function TenantDetailModal({ tenant, onClose }: TenantDetailModalProps) {
               <span>Kesehatan Sistem</span>
             </span>
             <span className="text-xs px-2 py-0.5 rounded bg-surface-subtle border border-border uppercase tracking-wide">
-              {tenant.status}
+              {siteHealthLabel[tenant.status]}
             </span>
           </div>
         </div>
@@ -108,7 +102,8 @@ export function TenantDetailModal({ tenant, onClose }: TenantDetailModalProps) {
             <ExternalLink className="w-4 h-4" />
           </a>
         </div>
-      </div>
-    </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

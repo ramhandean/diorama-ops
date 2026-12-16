@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import {
   X,
   TrendingUp,
@@ -45,6 +45,9 @@ interface TenantStatsData {
   points: HourlyPoint[];
   top_paths: TopItem[];
   top_referrers: TopItem[];
+  total_pageviews: number;
+  total_sessions: number;
+  avg_dwell: number;
 }
 
 interface AnalyticsDrawerProps {
@@ -64,47 +67,36 @@ export function AnalyticsDrawer({
   const [tenantStats, setTenantStats] = useState<TenantStatsData | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
 
-  const fetchOverview = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/v1/stats/overview');
-      if (res.ok) {
-        const data = await res.json();
-        setOverview(data);
-      }
-    } catch {
-      // Ignored
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  const fetchTenantStats = useCallback(
-    async (id: string, r: '24h' | '7d') => {
-      setLoading(true);
-      try {
-        const res = await fetch(`/api/v1/stats/tenant/${id}?range=${r}`);
-        if (res.ok) {
-          const data = await res.json();
-          setTenantStats(data);
-        }
-      } catch {
-        // Ignored
-      } finally {
-        setLoading(false);
-      }
-    },
-    []
-  );
-
+  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!isOpen) return;
-    if (selectedTenantId === 'overview') {
-      fetchOverview();
-    } else {
-      fetchTenantStats(selectedTenantId, range);
-    }
-  }, [isOpen, selectedTenantId, range, fetchOverview, fetchTenantStats]);
+    const request = new AbortController();
+    const scope = new URLSearchParams();
+    const overviewSelected = selectedTenantId === 'overview';
+    if (!overviewSelected) scope.set('range', range);
+    const endpoint = overviewSelected ? 'overview' : 'tenant/' + encodeURIComponent(selectedTenantId);
+    setLoading(true);
+    setError(false);
+    setOverview(null);
+    setTenantStats(null);
+    fetch('/api/v1/stats/' + endpoint + '?' + scope, { signal: request.signal, cache: 'no-store' })
+      .then(async response => {
+        if (!response.ok) throw new Error('Analitik tidak tersedia');
+        const data = await response.json();
+        if (request.signal.aborted) return;
+        if (overviewSelected) setOverview(data);
+        else setTenantStats(data);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (!request.signal.aborted) {
+          setError(true);
+          setLoading(false);
+        }
+      });
+    return () => request.abort();
+  }, [isOpen, selectedTenantId, range, attempt]);
 
   // Escape key handler
   useEffect(() => {
@@ -122,23 +114,23 @@ export function AnalyticsDrawer({
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-[2px] animate-fade-in">
       <div
-        className="w-full max-w-xl h-full bg-[#09090b] border-l border-zinc-800 flex flex-col text-foreground overflow-hidden"
+        className="w-full max-w-xl h-full bg-[#131619] border-l border-[#394246] flex flex-col text-[#F1F4EF] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drawer Header */}
-        <div className="p-4 border-b border-zinc-800 flex items-center justify-between bg-[#0c0c0f]">
+        <div className="p-4 border-b border-[#394246] flex items-center justify-between bg-[#1B2023]">
           <div className="flex items-center space-x-2.5">
-            <div className="w-7 h-7 rounded bg-zinc-900 border border-zinc-800 flex items-center justify-center text-accent">
+            <div className="w-7 h-7 rounded-md bg-[#161A1C] border border-[#394246] flex items-center justify-center text-[#D9F485]">
               <BarChart2 className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-foreground">HUD Analytics</h2>
-              <p className="text-[11px] text-foreground-muted">Traffic, Session & Dwell Metrics</p>
+              <h2 className="text-sm font-semibold text-[#F1F4EF]">Analitik</h2>
+              <p className="text-[11px] text-[#A5B0AC]">Tayangan halaman dan sesi pengunjung</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded hover:bg-surface-muted text-foreground-dim hover:text-foreground transition-colors"
+            className="min-h-10 min-w-10 p-1.5 rounded-md hover:bg-[#161A1C] text-[#A5B0AC] hover:text-[#F1F4EF] transition-colors flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF]"
             aria-label="Tutup Analytics"
           >
             <X className="w-4 h-4" />
@@ -146,26 +138,26 @@ export function AnalyticsDrawer({
         </div>
 
         {/* Tenant Filter Selector */}
-        <div className="p-3 border-b border-zinc-800 bg-[#09090b] flex items-center justify-between gap-2 overflow-x-auto">
-          <div className="flex items-center space-x-1">
+        <div className="p-3 border-b border-[#394246] bg-[#131619] flex items-center justify-between gap-2 overflow-x-auto">
+          <div className="flex shrink-0 items-center space-x-1">
             <button
               onClick={() => setSelectedTenantId('overview')}
-              className={`px-2.5 py-1 rounded text-xs transition-colors ${
+              className={`min-h-10 shrink-0 px-3 py-1 rounded-md text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF] ${
                 selectedTenantId === 'overview'
-                  ? 'bg-accent text-white font-medium'
-                  : 'text-foreground-muted hover:text-foreground hover:bg-zinc-900'
+                  ? 'bg-[#D9F485] text-[#1B230C] font-semibold'
+                  : 'text-[#A5B0AC] hover:text-[#F1F4EF] hover:bg-[#1B2023]'
               }`}
             >
-              Overview
+              Ringkasan
             </button>
             {tenants.map((t) => (
               <button
                 key={t.id}
                 onClick={() => setSelectedTenantId(t.id)}
-                className={`px-2.5 py-1 rounded text-xs transition-colors truncate max-w-[120px] ${
+                className={`min-h-10 shrink-0 px-3 py-1 rounded-md text-xs transition-colors truncate max-w-[140px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF] ${
                   selectedTenantId === t.id
-                    ? 'bg-accent text-white font-medium'
-                    : 'text-foreground-muted hover:text-foreground hover:bg-zinc-900'
+                    ? 'bg-[#D9F485] text-[#1B230C] font-semibold'
+                    : 'text-[#A5B0AC] hover:text-[#F1F4EF] hover:bg-[#1B2023]'
                 }`}
               >
                 {t.name}
@@ -174,7 +166,7 @@ export function AnalyticsDrawer({
           </div>
 
           {selectedTenantId !== 'overview' && (
-            <div className="flex items-center bg-zinc-900 rounded border border-zinc-800 p-0.5 text-xs">
+            <div className="flex shrink-0 items-center bg-zinc-900 rounded border border-zinc-800 p-0.5 text-xs">
               <button
                 onClick={() => setRange('24h')}
                 className={`px-2 py-0.5 rounded ${
@@ -197,7 +189,12 @@ export function AnalyticsDrawer({
 
         {/* Drawer Body */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
-          {loading ? (
+          {error ? (
+            <div role="alert" className="grid gap-2 p-4">
+              <p>Analitik gagal dimuat.</p>
+              <button className="min-h-12 rounded-md border border-[#687671]" onClick={() => setAttempt(value => value + 1)}>Coba lagi</button>
+            </div>
+          ) : loading ? (
             <div className="h-64 flex flex-col items-center justify-center text-xs text-foreground-muted">
               <span className="w-5 h-5 border-2 border-accent border-t-transparent rounded-full animate-spin mb-2" />
               <span>Memuat data analitik...</span>
@@ -296,14 +293,18 @@ export function AnalyticsDrawer({
             </>
           ) : tenantStats ? (
             <>
-              {/* Tenant Trend Chart */}
+              <dl className="grid grid-cols-1 gap-3 rounded-lg border border-[#394246] bg-[#1B2023] p-4 sm:grid-cols-3">
+                <div><dt>Tayangan halaman</dt><dd>{tenantStats.total_pageviews}</dd></div>
+                <div><dt>Sesi</dt><dd>{tenantStats.total_sessions}</dd></div>
+                <div><dt>Estimasi durasi</dt><dd>{tenantStats.avg_dwell} dtk</dd></div>
+              </dl>
               <div className="p-4 rounded-lg bg-[#0c0c0f] border border-zinc-800">
                 <h3 className="text-xs font-semibold text-foreground mb-3">
                   Aktivitas Traffic ({range})
                 </h3>
                 {tenantStats.points.length === 0 ? (
                   <div className="h-44 flex items-center justify-center text-xs text-foreground-dim">
-                    Belum ada rekaman traffic untuk rentang ini.
+                    Belum ada trafik dalam rentang ini.
                   </div>
                 ) : (
                   <div className="h-48 w-full">
@@ -349,7 +350,7 @@ export function AnalyticsDrawer({
                 <div className="p-3.5 rounded-lg bg-[#0c0c0f] border border-zinc-800">
                   <h4 className="text-xs font-semibold text-foreground mb-2 flex items-center space-x-1.5">
                     <Compass className="w-3.5 h-3.5 text-accent" />
-                    <span>Top Halaman</span>
+                    <span>Halaman teratas · {range === '24h' ? 'Hari ini' : '7 hari'}</span>
                   </h4>
                   {tenantStats.top_paths.length === 0 ? (
                     <div className="text-xs text-foreground-dim py-4 text-center">
@@ -376,7 +377,7 @@ export function AnalyticsDrawer({
                 <div className="p-3.5 rounded-lg bg-[#0c0c0f] border border-zinc-800">
                   <h4 className="text-xs font-semibold text-foreground mb-2 flex items-center space-x-1.5">
                     <ArrowUpRight className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Top Rujukan</span>
+                    <span>Rujukan teratas · {range === '24h' ? 'Hari ini' : '7 hari'}</span>
                   </h4>
                   {tenantStats.top_referrers.length === 0 ? (
                     <div className="text-xs text-foreground-dim py-4 text-center">

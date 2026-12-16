@@ -21,7 +21,7 @@ export const ToastContainer: React.FC<ToastContainerProps> = ({ toasts, onDismis
     <div
       role="region"
       aria-label="Notifikasi Sistem"
-      className="fixed bottom-5 right-5 z-[100] flex flex-col space-y-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"
+      className="fixed bottom-5 left-4 right-4 sm:left-auto sm:right-5 z-[100] flex flex-col space-y-2 pointer-events-none sm:max-w-sm sm:w-full"
     >
       {toasts.map((toast) => (
         <ToastItem key={toast.id} toast={toast} onDismiss={onDismiss} />
