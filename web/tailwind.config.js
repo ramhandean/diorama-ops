@@ -4,25 +4,39 @@ export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+      },
+      screens: {
+        xs: '480px',
+      },
       colors: {
-        background: '#09090b',
+        background: '#131619',
         surface: {
-          DEFAULT: '#0c0c0f',
-          subtle: '#121216',
+          DEFAULT: '#1B2023',
+          subtle: '#161A1C',
           muted: '#18181c',
         },
         border: {
-          DEFAULT: '#27272a',
+          DEFAULT: '#394246',
           subtle: '#18181b',
+          strong: '#687671',
         },
         foreground: {
-          DEFAULT: '#fafafa',
-          muted: '#a1a1aa',
+          DEFAULT: '#F1F4EF',
+          muted: '#A5B0AC',
           dim: '#71717a',
         },
         accent: {
           DEFAULT: '#3b82f6',
           hover: '#2563eb',
+        },
+        landing: {
+          signal: '#D9F485',
+          ink: '#1B230C',
+          selected: '#252D22',
+          focus: '#B7D9FF',
         },
       },
       borderRadius: {
