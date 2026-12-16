@@ -1,6 +1,5 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { Tenant, AvatarItem, WSMessage } from '../types';
-import { computeBoothLayout } from '../scene/layout';
 
 export function useDioramaSocket() {
   const [tenants, setTenants] = useState<Tenant[]>([]);
@@ -8,27 +7,28 @@ export function useDioramaSocket() {
   const [connected, setConnected] = useState<boolean>(false);
   const [selectedTenant, setSelectedTenant] = useState<Tenant | null>(null);
 
-  const tenantsRef = useRef<Tenant[]>([]);
-  tenantsRef.current = tenants;
-
-  const avatarsRef = useRef<AvatarItem[]>([]);
-  avatarsRef.current = avatars;
-
-  // Initial fetch of tenants
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const tenantsRequest = useRef<AbortController>();
   const fetchTenants = useCallback(async () => {
+    tenantsRequest.current?.abort();
+    const request = new AbortController();
+    tenantsRequest.current = request;
     try {
-      const res = await fetch('/api/v1/tenants');
-      if (res.ok) {
-        const data: Tenant[] = await res.json();
+      const res = await fetch('/api/v1/tenants', { signal: request.signal, cache: 'no-store' });
+      if (!res.ok) throw new Error('Daftar proyek gagal dimuat');
+      const data = await res.json();
+      if (!request.signal.aborted) {
         setTenants(Array.isArray(data) ? data : []);
+        setLoadState('ready');
       }
     } catch {
-      // Ignored, will retry
+      if (!request.signal.aborted) setLoadState('error');
     }
   }, []);
 
   useEffect(() => {
-    fetchTenants();
+    void fetchTenants();
+    return () => tenantsRequest.current?.abort();
   }, [fetchTenants]);
 
   // Handle incoming websocket messages
@@ -47,7 +47,7 @@ export function useDioramaSocket() {
               return {
                 ...t,
                 active: match.active,
-                status: match.status as 'up' | 'degraded' | 'down',
+                status: match.status as Tenant['status'],
               };
             }
             return t;
@@ -62,22 +62,6 @@ export function useDioramaSocket() {
           prev.map((t) => (t.id === msg.tenant ? { ...t, active: t.active + 1 } : t))
         );
 
-        // Find target booth position
-        const layout = computeBoothLayout(tenantsRef.current);
-        const booth = layout.find((b) => b.tenant.id === msg.tenant);
-        const targetPos: [number, number, number] = booth
-          ? [booth.position[0], 0.35, booth.position[2]]
-          : [0, 0.35, 0];
-
-        // Add slight random offset at booth entrance so avatars don't stack exactly on top
-        const angle = Math.random() * Math.PI * 2;
-        const dist = 0.5 + Math.random() * 0.7;
-        const finalTarget: [number, number, number] = [
-          targetPos[0] + Math.cos(angle) * dist,
-          0.35,
-          targetPos[2] + Math.sin(angle) * dist,
-        ];
-
         // Cap at 60 active 3D avatars
         setAvatars((prev) => {
           if (prev.length >= 60) {
@@ -90,8 +74,6 @@ export function useDioramaSocket() {
               tenantId: msg.tenant,
               spawnTime: performance.now(),
               state: 'walking',
-              currentPos: [0, 0.35, 0],
-              targetPos: finalTarget,
             },
           ];
         });
@@ -142,6 +124,7 @@ export function useDioramaSocket() {
         ws = new WebSocket(wsUrl);
 
         ws.onopen = () => {
+          void fetchTenants();
           setConnected(true);
         };
 
@@ -172,7 +155,10 @@ export function useDioramaSocket() {
         // Fallback to Server-Sent Events (/events)
         try {
           sse = new EventSource('/events');
-          sse.onopen = () => setConnected(true);
+          sse.onopen = () => {
+            void fetchTenants();
+            setConnected(true);
+          };
           sse.onmessage = (e) => {
             try {
               const data = JSON.parse(e.data);
@@ -200,10 +186,11 @@ export function useDioramaSocket() {
       if (ws) ws.close();
       if (sse) sse.close();
     };
-  }, [handleMessage]);
+  }, [handleMessage, fetchTenants]);
 
   return {
     tenants,
+    loadState,
     avatars,
     connected,
     selectedTenant,
