@@ -8,8 +8,11 @@ export const healthColor: Record<Tenant['status'], string> = {
   up: '#A9D8AB',
   degraded: '#FFD58A',
   down: '#FFAEA8',
-  unknown: '#A5B0AC',
+  unknown: '#A1A1AA',
 };
+
+const selectionColor = '#60A5FA';
+const railColor = '#587184';
 
 const healthSymbol: Record<Tenant['status'], string> = {
   up: '✓',
@@ -165,7 +168,7 @@ function VisitorBody() {
       </mesh>
       <mesh position={[0, 0.18, 0]}>
         <boxGeometry args={[0.17, 0.2, 0.13]} />
-        <meshStandardMaterial color="#7EC8E3" roughness={0.5} />
+        <meshStandardMaterial color={selectionColor} roughness={0.5} />
       </mesh>
       <mesh position={[0, 0.34, 0]}>
         <boxGeometry args={[0.12, 0.12, 0.12]} />
@@ -242,37 +245,37 @@ function Rail({ hubZ, target }: { hubZ: number; target: [number, number, number]
     <group position={[0, 0.056, 0]}>
       <mesh position={[0, 0, (hubZ + corridorZ) / 2]}>
         <boxGeometry args={[0.045, 0.014, trunkLen]} />
-        <meshStandardMaterial color="#48565E" />
+        <meshStandardMaterial color={railColor} />
       </mesh>
       {xToLane > 0.02 && (
         <mesh position={[laneX / 2, 0, corridorZ]}>
           <boxGeometry args={[xToLane + 0.045, 0.014, 0.045]} />
-          <meshStandardMaterial color="#48565E" />
+          <meshStandardMaterial color={railColor} />
         </mesh>
       )}
       {zAlongLane > 0.02 && (
         <mesh position={[laneX, 0, (corridorZ + dockZ) / 2]}>
           <boxGeometry args={[0.045, 0.014, zAlongLane + 0.045]} />
-          <meshStandardMaterial color="#48565E" />
+          <meshStandardMaterial color={railColor} />
         </mesh>
       )}
       <mesh position={[(laneX + tx) / 2, 0, dockZ]}>
         <boxGeometry args={[spurX + 0.045, 0.014, 0.045]} />
-        <meshStandardMaterial color="#48565E" />
+        <meshStandardMaterial color={railColor} />
       </mesh>
     </group>
   );
 }
 
 function ProjectStation({ station, position }: { station: Station; position: [number, number, number] }) {
-  const edgeColor = station.selected ? '#D9F485' : station.accent || '#48565E';
+  const edgeColor = station.selected ? selectionColor : station.accent || '#48565E';
   return (
     <group position={position} onClick={e => { e.stopPropagation(); station.onClick(); }}>
       {station.selected && (
         <mesh position={[0, 0.065, 0]}>
           <boxGeometry args={[1.64, 0.025, 1.46]} />
-          <meshBasicMaterial color="#D9F485" transparent opacity={0.22} />
-          <Edges color="#D9F485" />
+          <meshBasicMaterial color={selectionColor} transparent opacity={0.22} />
+          <Edges color={selectionColor} />
         </mesh>
       )}
       <mesh position={[0, 0.12, 0]}>
@@ -409,7 +412,6 @@ export function CloudStations({
 
   return (
     <>
-      <color attach="background" args={['#131619']} />
       <ambientLight intensity={1.35} />
       <directionalLight position={[6, 10, 5]} intensity={1.9} />
       <directionalLight position={[-6, 4, -4]} intensity={0.45} color="#B7D9FF" />
@@ -419,19 +421,19 @@ export function CloudStations({
 
       {/* Chamfered octagonal dark slate platform */}
       <mesh geometry={baseGeo} position={[0, -0.01, 0]}>
-        <meshStandardMaterial color="#283137" roughness={0.88} />
+        <meshStandardMaterial color="#344354" roughness={0.88} />
         <Edges color="#394246" />
       </mesh>
       <mesh geometry={deckGeo} position={[0, 0.05, 0]}>
-        <meshStandardMaterial color="#1E252A" roughness={0.9} />
-        <Edges color="#48565E" />
+        <meshStandardMaterial color="#293642" roughness={0.9} />
+        <Edges color="#64798D" />
       </mesh>
 
       {/* Central lobby portal node */}
       <group position={[0, 0.055, hubZ]}>
         <mesh rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[0.17, 0.25, 24]} />
-          <meshBasicMaterial color="#7EC8E3" side={THREE.DoubleSide} />
+          <meshBasicMaterial color={selectionColor} side={THREE.DoubleSide} />
         </mesh>
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.002, 0]}>
           <circleGeometry args={[0.17, 24]} />
@@ -445,9 +447,9 @@ export function CloudStations({
           <mesh>
             <boxGeometry args={[1.65, 0.06, 1.35]} />
             <meshStandardMaterial color="#161A1C" roughness={0.9} />
-            <Edges color="#D9F485" />
+            <Edges color={selectionColor} />
           </mesh>
-          <StationText rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, 0]} size={0.46} color="#D9F485" label="+" />
+          <StationText rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, 0]} size={0.46} color={selectionColor} label="+" />
         </group>
       )}
 

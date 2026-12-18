@@ -57,7 +57,7 @@ export default function App() {
 
   if (viewMode === 'landing') {
     return (
-      <div className="w-full h-[100dvh] overflow-y-auto bg-background">
+      <div className="w-full min-h-dvh bg-background">
         <Suspense fallback={null}>
           <LandingPage
             onEnterApp={() => {
@@ -65,7 +65,7 @@ export default function App() {
               setViewMode(canvasMode);
             }}
             publicPage={window.location.pathname}
-            webGLSupported={webGLSupported}
+            webGLSupported={canvasMode === '3d'}
           />
         </Suspense>
       </div>
@@ -73,18 +73,18 @@ export default function App() {
   }
 
   return (
-    <div className="relative w-full h-[100dvh] flex flex-col bg-[#131619] text-foreground select-none overflow-hidden font-sans">
-      <header className="relative z-20 flex shrink-0 items-center justify-between px-4 py-2.5 bg-[#131619] border-b border-[#394246]">
+    <div className="relative w-full h-[100dvh] flex flex-col bg-background text-foreground select-none overflow-hidden font-sans">
+      <header className="relative z-20 flex shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-3 py-2 sm:px-6">
         <div className="flex items-center gap-3">
           <button
             onClick={() => { setMobileMenuOpen(false); setViewMode('landing'); }}
-            className="flex items-center gap-2.5 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF]"
+            className="flex min-h-11 items-center gap-1.5 rounded-md sm:gap-2.5"
             aria-label="Kembali ke Beranda"
           >
             <Logo size={24} glow={false} />
-            <span className="text-sm font-semibold tracking-tight text-[#F1F4EF]">DioramaOps</span>
+            <span className="text-sm font-semibold tracking-tight text-foreground">DioramaOps</span>
           </button>
-          <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-wider text-[#A5B0AC]">
+          <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-wider text-foreground-muted">
             SELF-HOSTED
           </span>
         </div>
@@ -93,10 +93,10 @@ export default function App() {
         <div className="hidden md:flex items-center gap-2">
           <button
             onClick={() => setViewMode(canvasMode)}
-            className={`min-h-10 px-3 rounded-md border text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF] ${
+            className={`min-h-11 px-3 rounded-md border text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus ${
               viewMode === '3d' || viewMode === '2d'
-                ? 'border-[#D9F485] bg-[#161A1C] text-[#D9F485]'
-                : 'border-[#394246] bg-[#1B2023] text-[#F1F4EF] hover:bg-[#161A1C]'
+                ? 'border-accent bg-surface-subtle text-accent'
+                : 'border-border bg-surface text-foreground hover:bg-surface-subtle'
             }`}
           >
             Kanvas
@@ -107,10 +107,10 @@ export default function App() {
               setAdminCreateOpen(false);
               setViewMode(viewMode === 'admin' ? canvasMode : 'admin');
             }}
-            className={`min-h-10 px-3 rounded-md border text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF] ${
+            className={`min-h-11 px-3 rounded-md border text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus ${
               viewMode === 'admin'
-                ? 'border-[#D9F485] bg-[#161A1C] text-[#D9F485]'
-                : 'border-[#394246] bg-[#1B2023] text-[#F1F4EF] hover:bg-[#161A1C]'
+                ? 'border-accent bg-surface-subtle text-accent'
+                : 'border-border bg-surface text-foreground hover:bg-surface-subtle'
             }`}
             aria-label="Proyek"
           >
@@ -119,7 +119,7 @@ export default function App() {
 
           <button
             onClick={() => setAnalyticsOpen(true)}
-            className="min-h-10 px-3 rounded-md border border-[#394246] bg-[#1B2023] hover:bg-[#161A1C] text-xs font-medium text-[#F1F4EF] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF]"
+            className="min-h-11 px-3 rounded-md border border-border bg-surface hover:bg-surface-subtle text-xs font-medium text-foreground transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
             aria-label="Buka Analitik"
           >
             Analitik
@@ -129,122 +129,129 @@ export default function App() {
 
         {/* Mobile Toolbar (< md) */}
         <div className="flex md:hidden items-center gap-2">
-          <div className="flex items-center gap-1.5 px-2.5 min-h-11 rounded-md bg-[#1B2023] border border-[#394246] text-xs text-[#F1F4EF]">
-            <Users className="w-3.5 h-3.5 text-[#D9F485]" />
+          <div className="flex items-center gap-1.5 px-2.5 min-h-11 rounded-md bg-surface border border-border text-xs text-foreground">
+            <Users className="w-3.5 h-3.5 text-accent" />
             <span className="font-semibold text-[11px]">{totalActiveVisitors}</span>
           </div>
 
 
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="min-h-11 min-w-11 rounded-md bg-[#1B2023] hover:bg-[#161A1C] border border-[#394246] text-[#F1F4EF] flex items-center justify-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF]"
+            className="min-h-11 min-w-11 rounded-md bg-surface hover:bg-surface-subtle border border-border text-foreground flex items-center justify-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
+            aria-expanded={mobileMenuOpen}
+            aria-controls={mobileMenuOpen ? 'workspace-mobile-nav' : undefined}
             aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
           >
             {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
         </div>
+
+        {mobileMenuOpen && (
+          <nav id="workspace-mobile-nav" aria-label="Navigasi kanvas" className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] space-y-2 overflow-y-auto border-b border-border bg-surface p-4 md:hidden">
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setViewMode(canvasMode);
+              }}
+              className={`w-full min-h-12 flex items-center justify-between px-3.5 py-2.5 rounded-md border text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus ${
+                viewMode === '3d' || viewMode === '2d'
+                  ? 'border-accent bg-surface-subtle text-accent'
+                  : 'bg-surface-subtle hover:bg-background border-border text-foreground'
+              }`}
+            >
+              <span>Kanvas</span>
+              <span className="text-[10px] font-mono text-foreground-muted">{canvasMode === '3d' && viewMode !== '2d' ? '3D' : '2D'}</span>
+            </button>
+
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setAdminCreateOpen(false);
+                setViewMode(viewMode === 'admin' ? canvasMode : 'admin');
+              }}
+              className={`w-full min-h-12 flex items-center justify-between px-3.5 py-2.5 rounded-md border text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus ${
+                viewMode === 'admin'
+                  ? 'border-accent bg-surface-subtle text-accent'
+                  : 'bg-surface-subtle hover:bg-background border-border text-foreground'
+              }`}
+            >
+              <span>Proyek</span>
+              <span className="text-[10px] font-mono text-foreground-muted">Kelola Proyek</span>
+            </button>
+
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setAnalyticsOpen(true);
+              }}
+              className="w-full min-h-12 flex items-center justify-between px-3.5 py-2.5 rounded-md bg-surface-subtle hover:bg-background border border-border text-xs text-foreground font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
+            >
+              <span>Analitik</span>
+              <span className="text-[10px] font-mono text-foreground-muted">Trafik & Uptime</span>
+            </button>
+
+            {canvasMode === '3d' && viewMode !== 'admin' && (
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setViewMode('3d');
+                  }}
+                  className={`min-h-12 flex items-center justify-center gap-2 px-3 py-2 rounded-md text-xs font-medium transition-colors border focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus ${
+                    viewMode === '3d'
+                      ? 'border-accent bg-surface-subtle text-accent'
+                      : 'bg-surface-subtle text-foreground-muted border-border'
+                  }`}
+                >
+                  <Radio className="w-3.5 h-3.5" />
+                  <span>Tampilan 3D</span>
+                </button>
+                <button
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setViewMode('2d');
+                  }}
+                  className={`min-h-12 flex items-center justify-center gap-2 px-3 py-2 rounded-md text-xs font-medium transition-colors border focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus ${
+                    viewMode === '2d'
+                      ? 'border-accent bg-surface-subtle text-accent'
+                      : 'bg-surface-subtle text-foreground-muted border-border'
+                  }`}
+                >
+                  <Layers className="w-3.5 h-3.5" />
+                  <span>Tampilan 2D</span>
+                </button>
+              </div>
+            )}
+
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setViewMode('landing');
+              }}
+              className="w-full min-h-12 flex items-center justify-between px-3.5 py-2.5 rounded-md bg-surface-subtle hover:bg-background border border-border text-xs text-foreground font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
+            >
+              <div className="flex items-center gap-2.5">
+                <Home className="w-4 h-4 text-foreground-muted" />
+                <span>Beranda</span>
+              </div>
+            </button>
+
+
+            <div className="pt-1 flex items-center justify-between text-[11px] text-foreground-muted px-1">
+              <span>Status Hub:</span>
+              <div className="flex items-center gap-1.5 font-mono">
+                <span className={`w-2 h-2 rounded-full ${connected ? 'bg-success' : 'bg-warning'}`} />
+                <span>{hubLabel}</span>
+              </div>
+            </div>
+          </nav>
+        )}
       </header>
 
-      {/* Mobile Navigation Dropdown Drawer */}
-      {mobileMenuOpen && (
-        <div className="md:hidden absolute top-16 left-0 right-0 z-30 bg-[#1B2023] border-b border-[#394246] p-4 space-y-2.5 shadow-2xl">
-          <button
-            onClick={() => {
-              setMobileMenuOpen(false);
-              setViewMode(canvasMode);
-            }}
-            className={`w-full min-h-12 flex items-center justify-between px-3.5 py-2.5 rounded-md border text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF] ${
-              viewMode === '3d' || viewMode === '2d'
-                ? 'border-[#D9F485] bg-[#161A1C] text-[#D9F485]'
-                : 'bg-[#161A1C] hover:bg-[#131619] border-[#394246] text-[#F1F4EF]'
-            }`}
-          >
-            <span>Kanvas</span>
-            <span className="text-[10px] font-mono text-[#A5B0AC]">{viewMode === '2d' ? '2D' : '3D'}</span>
-          </button>
-
-          <button
-            onClick={() => {
-              setMobileMenuOpen(false);
-              setAdminCreateOpen(false);
-              setViewMode(viewMode === 'admin' ? canvasMode : 'admin');
-            }}
-            className={`w-full min-h-12 flex items-center justify-between px-3.5 py-2.5 rounded-md border text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF] ${
-              viewMode === 'admin'
-                ? 'border-[#D9F485] bg-[#161A1C] text-[#D9F485]'
-                : 'bg-[#161A1C] hover:bg-[#131619] border-[#394246] text-[#F1F4EF]'
-            }`}
-          >
-            <span>Proyek</span>
-            <span className="text-[10px] font-mono text-[#A5B0AC]">Kelola Proyek</span>
-          </button>
-
-          <button
-            onClick={() => {
-              setMobileMenuOpen(false);
-              setAnalyticsOpen(true);
-            }}
-            className="w-full min-h-12 flex items-center justify-between px-3.5 py-2.5 rounded-md bg-[#161A1C] hover:bg-[#131619] border border-[#394246] text-xs text-[#F1F4EF] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF]"
-          >
-            <span>Analitik</span>
-            <span className="text-[10px] font-mono text-[#A5B0AC]">Trafik & Uptime</span>
-          </button>
-
-          {canvasMode === '3d' && viewMode !== 'admin' && (
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setViewMode('3d');
-                }}
-                className={`min-h-12 flex items-center justify-center gap-2 px-3 py-2 rounded-md text-xs font-medium transition-colors border focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF] ${
-                  viewMode === '3d'
-                    ? 'border-[#D9F485] bg-[#161A1C] text-[#D9F485]'
-                    : 'bg-[#161A1C] text-[#A5B0AC] border-[#394246]'
-                }`}
-              >
-                <Radio className="w-3.5 h-3.5" />
-                <span>Tampilan 3D</span>
-              </button>
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setViewMode('2d');
-                }}
-                className={`min-h-12 flex items-center justify-center gap-2 px-3 py-2 rounded-md text-xs font-medium transition-colors border focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF] ${
-                  viewMode === '2d'
-                    ? 'border-[#D9F485] bg-[#161A1C] text-[#D9F485]'
-                    : 'bg-[#161A1C] text-[#A5B0AC] border-[#394246]'
-                }`}
-              >
-                <Layers className="w-3.5 h-3.5" />
-                <span>Tampilan 2D</span>
-              </button>
-            </div>
-          )}
-
-          <button
-            onClick={() => {
-              setMobileMenuOpen(false);
-              setViewMode('landing');
-            }}
-            className="w-full min-h-12 flex items-center justify-between px-3.5 py-2.5 rounded-md bg-[#161A1C] hover:bg-[#131619] border border-[#394246] text-xs text-[#F1F4EF] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF]"
-          >
-            <div className="flex items-center gap-2.5">
-              <Home className="w-4 h-4 text-[#A5B0AC]" />
-              <span>Beranda</span>
-            </div>
-          </button>
-
-
-          <div className="pt-1 flex items-center justify-between text-[11px] text-[#A5B0AC] px-1">
-            <span>Status Hub:</span>
-            <div className="flex items-center gap-1.5 font-mono">
-              <span className={`w-2 h-2 rounded-full ${connected ? 'bg-[#A9D8AB]' : 'bg-[#FFD58A]'}`} />
-              <span>{hubLabel}</span>
-            </div>
-          </div>
-        </div>
+      {hadConnection && !connected && viewMode !== 'admin' && (
+        <p role="status" className="shrink-0 border-b border-border bg-surface px-4 py-2 text-xs text-warning sm:px-6">
+          Hub terputus. Menampilkan data terakhir.
+        </p>
       )}
 
       {/* Main View Area */}
@@ -270,10 +277,10 @@ export default function App() {
           ) : loadState !== 'ready' && tenants.length === 0 ? (
             <div className="grid h-full place-content-center gap-3 text-center" role="status">
               {loadState === 'loading' ? 'Memuat proyek…' : 'Daftar proyek gagal dimuat.'}
-              {loadState === 'error' && <button className="min-h-12 rounded-md border border-[#687671]" onClick={() => void refetch()}>Coba lagi</button>}
+              {loadState === 'error' && <button className="min-h-12 rounded-md border border-border-strong" onClick={() => void refetch()}>Coba lagi</button>}
             </div>
           ) : viewMode === '3d' && canvasMode === '3d' ? (
-            <>
+            <div className="flex h-full flex-col overflow-y-auto">
               <Scene3DCanvas
                 tenants={tenants}
                 avatars={avatars}
@@ -293,7 +300,7 @@ export default function App() {
                   }}
                 />
               )}
-            </>
+            </div>
           ) : (
             <Fallback2D
               tenants={tenants}
@@ -302,18 +309,15 @@ export default function App() {
               onQueryChange={setProjectQuery}
               onSelectTenant={tenant => { setFocusedID(tenant.id); setSelectedTenant(tenant); }}
               onOpenCreate={openCreateProject}
+              onSwitch3D={canvasMode === '3d' ? () => setViewMode('3d') : undefined}
             />
           )}
         </Suspense>
       </main>
 
-      {hadConnection && !connected && viewMode !== 'admin' && (
-        <p role="status" className="pointer-events-none absolute bottom-10 right-4 z-20 rounded-md border border-[#687671] bg-[#1B2023] px-3 py-2 text-sm text-[#FFD58A]">Hub terputus. Menampilkan data terakhir.</p>
-      )}
-
       {/* Footer Privacy Note */}
-      <footer className="absolute bottom-3 left-4 z-10 flex items-center space-x-2 text-[11px] text-foreground-dim pointer-events-none">
-        <ShieldCheck className="w-3.5 h-3.5 text-accent" />
+      <footer className="flex shrink-0 items-center gap-2 border-t border-border bg-surface-subtle px-4 py-2 text-xs text-foreground-dim sm:px-6">
+        <ShieldCheck className="size-4 shrink-0 text-accent" aria-hidden="true" />
         <span>Privasi: Tanpa cookie, tanpa log IP mentah, rotasi salt harian</span>
       </footer>
 
