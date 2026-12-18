@@ -1,33 +1,24 @@
-import { type ReactNode, useState, useSyncExternalStore } from 'react';
-import { motion, useAnimate, useReducedMotion, type Variants } from 'framer-motion';
-import { Plus } from 'lucide-react';
-import { LandingButton, landingButton, landingEase, landingFocus, landingSecondary } from './LandingButton';
+import { type ReactNode, useState } from 'react';
+import { useAnimate, useReducedMotion } from 'framer-motion';
+import { Activity, ArrowRight, Box, Code2, Plus, Radio } from 'lucide-react';
+import { LandingButton, landingButton, landingEase, landingSecondary } from './LandingButton';
 
-export const landingContainer = 'mx-auto w-full max-w-[1440px] px-4 min-[380px]:px-6 lg:px-10 xl:px-14';
-const twoColumns = 'grid gap-6 lg:grid-cols-[minmax(0,474fr)_minmax(0,814fr)] lg:gap-10';
-const sectionSpacing = 'border-t border-border py-9 sm:py-12';
-const headingStyle = 'text-[1.75rem] font-bold leading-[1.16] tracking-tight sm:text-[2.125rem]';
-const bodyStyle = 'mt-4 max-w-md text-sm leading-relaxed text-foreground-muted sm:text-base';
+export const landingContainer = 'mx-auto w-full max-w-[1440px] px-4 sm:px-7 lg:px-10 xl:px-14';
+const sectionSpacing = 'border-t border-border py-10 sm:py-14 lg:py-16';
+const headingStyle = 'text-2xl font-bold leading-tight tracking-tight sm:text-3xl';
 const panelStyle = 'min-w-0 rounded-lg border border-border bg-surface';
 const monoLabel = 'font-mono text-xs uppercase tracking-wide text-foreground-muted';
-const revealViewport = { once: true, amount: 0.15 } as const;
-const phoneQuery = '(max-width: 639px)';
 
 const steps = [
-  { title: 'Tambahkan proyek', body: 'Masukkan nama dan URL situs yang ingin dipantau.' },
-  { title: 'Pasang tracker', body: 'Salin cuplikan kode sesuai framework situsmu.' },
-  { title: 'Lihat trafik masuk', body: 'Buka situsmu untuk mengirim event pertama ke kanvas.' },
+  { icon: Plus, title: 'Tambahkan proyek', body: 'Masukkan nama dan URL situs yang ingin dipantau.' },
+  { icon: Code2, title: 'Pasang tracker', body: 'Salin cuplikan kode sesuai framework situsmu.' },
+  { icon: Radio, title: 'Lihat trafik masuk', body: 'Buka situsmu untuk mengirim event pertama ke kanvas.' },
 ];
 
 const eventStages = [
   { title: 'Situs', action: 'Mengirim event' },
   { title: 'Hub telemetri', action: 'Menerima event' },
   { title: 'Kanvas', action: 'Menampilkan aktivitas' },
-];
-
-const views = [
-  { title: 'Kanvas 3D', body: 'Lihat pengunjung aktif dan status uptime langsung di stasiun proyek.' },
-  { title: 'Daftar 2D', body: 'Cari proyek menurut nama, lalu buka detailnya dari daftar.' },
 ];
 
 const trafficRanges = {
@@ -40,16 +31,6 @@ const questions = [
   { title: 'Apakah tracker memakai cookie?', body: 'Tracker mencatat kunjungan dan pengunjung aktif tanpa cookie analitik.' },
   { title: 'Apakah saya harus memakai WebGL?', body: 'DioramaOps menyediakan daftar 2D untuk melihat proyek dan membuka analitik saat WebGL tidak tersedia.' },
 ];
-
-function subscribeToPhoneViewport(onChange: () => void) {
-  const query = window.matchMedia(phoneQuery);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-}
-
-function isPhoneViewport() {
-  return window.matchMedia(phoneQuery).matches;
-}
 
 function EventSimulation() {
   const reducedMotion = useReducedMotion();
@@ -69,14 +50,14 @@ function EventSimulation() {
   }
 
   return (
-    <div className={`${panelStyle} p-4 pb-5 sm:p-6`}>
-      <h3 className={monoLabel}>Simulasi event</h3>
+    <div className="min-w-0 p-4 sm:p-6">
+      <p className={monoLabel}>Simulasi event</p>
       <div className="relative mt-12 pt-5 text-center sm:mt-14">
         <div className="absolute inset-x-[16.6667%] top-0 h-px bg-border-strong" aria-hidden="true">
           <span className="absolute left-0 top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-border-strong" />
           <span className="absolute left-1/2 top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-border-strong" />
           <span className="absolute left-full top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-border-strong" />
-          <span ref={scope} className="absolute left-0 top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-landing-signal" />
+          <span ref={scope} className="absolute left-0 top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent" />
         </div>
         <ol className="grid grid-cols-3">
           {eventStages.map(({ title, action }) => (
@@ -109,8 +90,8 @@ function TrafficPreview() {
   const total = visits.reduce((sum, value) => sum + value, 0);
 
   return (
-    <div className={`${panelStyle} p-4 sm:p-6`}>
-      <h3 className={monoLabel}>Data simulasi</h3>
+    <div className="min-w-0 p-4 sm:p-6">
+      <p className={monoLabel}>Data simulasi</p>
       <div className="mt-4 flex flex-wrap items-start justify-between gap-2 sm:gap-4">
         <div aria-live="polite" aria-atomic="true">
           <p className="text-[2rem] font-bold leading-none tabular-nums sm:text-[2.5rem]">{total}</p>
@@ -124,7 +105,7 @@ function TrafficPreview() {
               key={option}
               aria-pressed={option === range}
               onClick={() => setRange(option)}
-              className="!min-h-11 !px-2.5 aria-pressed:border-landing-signal aria-pressed:bg-landing-selected aria-pressed:text-landing-signal sm:!px-3"
+              className="!min-h-11 !px-2.5 aria-pressed:border-accent aria-pressed:bg-selected aria-pressed:text-accent sm:!px-3"
             >
               {trafficRanges[option].label}
             </LandingButton>
@@ -139,7 +120,7 @@ function TrafficPreview() {
         {visits.map((value, index) => (
           <span
             key={index}
-            className={`flex-1 rounded-t-sm ${value === peak ? 'bg-landing-signal' : 'bg-border-strong'}`}
+            className={`flex-1 rounded-t-sm ${value === peak ? 'bg-accent' : 'bg-accent/55'}`}
             style={{ height: `${(value / peak) * 100}%` }}
             aria-hidden="true"
           />
@@ -164,182 +145,123 @@ interface LandingOverviewProps {
 export function LandingOverview({
   preview, primaryLabel, onPrimary, onDemo, onSelfHostGuide,
 }: LandingOverviewProps) {
-  const reducedMotion = useReducedMotion();
-  const phone = useSyncExternalStore(subscribeToPhoneViewport, isPhoneViewport);
-  const offset = phone ? 8 : 12;
-  const heroTransition = { duration: 0.8, ease: landingEase };
-  const hero = {
-    initial: reducedMotion ? false as const : { opacity: 0, y: offset },
-    animate: { opacity: 1, y: 0 },
-    transition: heroTransition,
-  };
-  const reveal = {
-    initial: reducedMotion ? false as const : { opacity: 0, y: offset },
-    whileInView: reducedMotion ? undefined : { opacity: 1, y: 0 },
-    viewport: revealViewport,
-    transition: { duration: 1, delay: 0.1, ease: landingEase },
-  };
-  const stepGroup: Variants = {
-    hidden: {},
-    visible: { transition: { delayChildren: 0.1, staggerChildren: phone ? 0 : 0.1 } },
-  };
-  const step: Variants = {
-    hidden: { opacity: 0, y: offset },
-    visible: { opacity: 1, y: 0, transition: { duration: 1, ease: landingEase } },
-  };
-
   return (
     <main className={landingContainer}>
-      <section aria-labelledby="landing-title" className={`${twoColumns} items-center pb-10 pt-8 sm:pb-12 sm:pt-12`}>
-        <motion.div {...hero}>
-          <h1 id="landing-title" tabIndex={-1} className="text-[2.125rem] font-bold leading-[1.06] tracking-[-0.045em] outline-none sm:text-5xl xl:text-[3.875rem]">
-            Lihat trafik web<br />jadi diorama.
+      <section aria-labelledby="landing-title" className="grid items-center gap-7 pb-10 pt-9 sm:gap-10 sm:py-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:py-16">
+        <div>
+          <h1 id="landing-title" tabIndex={-1} className="max-w-[12ch] text-balance text-[clamp(2.25rem,6vw,4.5rem)] font-bold leading-[1.04] tracking-[-0.055em] outline-none">
+            Lihat trafik web jadi diorama.
           </h1>
-          <p className="mt-5 max-w-md text-base leading-relaxed text-foreground-muted sm:text-xl">
+          <p className="mt-4 max-w-[34ch] text-base leading-relaxed text-foreground-muted sm:mt-5 sm:text-lg">
             Pantau pengunjung aktif dan status uptime proyekmu dalam satu kanvas 3D.
           </p>
-          <LandingButton primary onClick={onPrimary} className="mt-6 w-full sm:w-auto lg:mt-8">
-            {primaryLabel}
-          </LandingButton>
-          <LandingButton onClick={onDemo} className="mt-4 !hidden lg:!inline-flex">Jelajahi demo</LandingButton>
-        </motion.div>
+          <div className="mt-6 grid gap-2 min-[410px]:flex min-[410px]:flex-wrap lg:mt-8">
+            <LandingButton primary onClick={onPrimary}>{primaryLabel}</LandingButton>
+            <LandingButton onClick={onDemo} className="gap-2">
+              Jelajahi demo <ArrowRight size={16} aria-hidden="true" />
+            </LandingButton>
+          </div>
+        </div>
 
-        <motion.figure
-          initial={reducedMotion ? false : { opacity: 0, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={heroTransition}
-          className="min-w-0 overflow-hidden rounded-lg border border-border bg-surface-subtle"
-        >
-          <figcaption className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border px-4 py-3 sm:px-6 sm:py-5 ${monoLabel}`}>
-            <span className="text-landing-signal">Pratinjau kanvas</span>
-            <span>Data simulasi</span>
+        <figure className="min-w-0 overflow-hidden rounded-lg border border-border bg-viewport">
+          <figcaption className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border bg-surface px-4 py-3 sm:px-5">
+            <span className="flex items-center gap-2 text-sm font-semibold">
+              <Box size={17} className="text-accent" aria-hidden="true" /> Pratinjau kanvas
+            </span>
+            <span className={monoLabel}>Data simulasi</span>
           </figcaption>
-          <div className="relative aspect-[342/220] max-h-[min(52dvh,28rem)] sm:aspect-[814/446] sm:min-h-60">
+          <div className="relative aspect-[4/3] min-h-52 sm:aspect-[16/10] lg:max-h-[30rem]">
             {preview}
           </div>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border px-4 py-2.5 text-xs text-foreground sm:px-6 sm:py-5 sm:text-sm">
-            <span className="hidden font-mono text-[11px] uppercase tracking-wide text-foreground-muted sm:inline">Contoh proyek</span>
-            <span>Dokumentasi</span>
-            <span>Web utama</span>
-            <span>API</span>
-          </div>
-        </motion.figure>
-        <motion.div {...hero} className="lg:hidden">
-          <LandingButton onClick={onDemo} className="w-full sm:w-auto">Jelajahi demo</LandingButton>
-        </motion.div>
+          <ul aria-label="Contoh proyek" className="grid grid-cols-[1.25fr_1fr_.65fr] divide-x divide-border border-t border-border bg-surface">
+            {['Dokumentasi', 'Web utama', 'API'].map((name) => (
+              <li key={name} className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2.5 py-2.5 text-xs font-medium sm:px-5 sm:py-3 sm:text-sm">
+                {name}
+              </li>
+            ))}
+          </ul>
+        </figure>
       </section>
 
-      <section id="cara-kerja" aria-labelledby="setup-title" className={`${twoColumns} ${sectionSpacing} scroll-mt-4`}>
-        <motion.h2 {...reveal} id="setup-title" className={headingStyle}>Dari situs ke kanvas</motion.h2>
-        <motion.ol
-          variants={stepGroup}
-          initial={reducedMotion ? false : 'hidden'}
-          whileInView={reducedMotion ? undefined : 'visible'}
-          viewport={revealViewport}
-          className="grid divide-y divide-border sm:grid-cols-3 sm:gap-5 sm:divide-y-0"
-        >
-          {steps.map(({ title, body }) => (
-            <motion.li key={title} variants={step} className="py-4 first:pt-0 last:pb-0 sm:py-0">
-              <h3 className="font-semibold sm:text-lg">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-foreground-muted sm:text-[0.9375rem]">{body}</p>
-            </motion.li>
+      <section id="cara-kerja" aria-labelledby="setup-title" className={sectionSpacing}>
+        <h2 id="setup-title" className={headingStyle}>Dari situs ke kanvas</h2>
+        <ol className="mt-5 grid divide-y divide-border rounded-lg border border-border bg-surface-subtle sm:mt-6 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          {steps.map(({ icon: Icon, title, body }) => (
+            <li key={title} className="flex items-start gap-3 p-4 sm:flex-col sm:gap-4 lg:p-6">
+              <Icon size={21} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
+              <div>
+                <h3 className="font-semibold">{title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-foreground-muted">{body}</p>
+              </div>
+            </li>
           ))}
-        </motion.ol>
+        </ol>
       </section>
 
-      <section id="fitur" aria-labelledby="event-title" className={`${twoColumns} ${sectionSpacing} scroll-mt-4`}>
-        <motion.div {...reveal}>
-          <h2 id="event-title" className={headingStyle}>Satu event masuk.<br />Trafik langsung terbaca.</h2>
-          <p className={bodyStyle}>
-            Saat halaman dibuka, tracker mengirim event ke hub. Aktivitas pengunjung lalu tampil di stasiun proyek pada kanvas.
-          </p>
-        </motion.div>
-        <motion.div {...reveal}>
-          <EventSimulation />
-        </motion.div>
-      </section>
-
-      <section aria-labelledby="views-title" className={`${twoColumns} ${sectionSpacing}`}>
-        <motion.div {...reveal}>
-          <h2 id="views-title" className={headingStyle}>Satu kanvas.<br />Dua cara membaca.</h2>
-          <p className={bodyStyle}>
-            Beralih antara diorama dan daftar proyek untuk membuka detail trafik dan kesehatan situs.
-          </p>
-        </motion.div>
-        <motion.div {...reveal} className={`${panelStyle} grid divide-y divide-border sm:grid-cols-2 sm:divide-x sm:divide-y-0`}>
-          {views.map(({ title, body }) => (
-            <div key={title} className="p-4 sm:p-6">
-              <h3 className="text-sm font-semibold text-landing-signal">{title}</h3>
-              <p className="mt-3 max-w-sm text-sm leading-relaxed text-foreground-muted sm:text-base">{body}</p>
+      <section id="fitur" aria-labelledby="features-title" className={sectionSpacing}>
+        <h2 id="features-title" className={headingStyle}>Trafik langsung dan riwayat kunjungan</h2>
+        <div className="mt-5 grid gap-4 sm:mt-6 md:grid-cols-2 lg:gap-6">
+          <article className={`${panelStyle} flex flex-col`}>
+            <div className="border-b border-border px-4 py-5 sm:px-6">
+              <h3 className="flex items-center gap-2 font-semibold"><Radio size={18} className="text-accent" aria-hidden="true" /> Aktivitas langsung</h3>
+              <p className="mt-2 text-sm leading-relaxed text-foreground-muted">
+                Setiap kunjungan muncul di stasiun proyek pada kanvas 3D. Beralih ke daftar 2D untuk mencari proyek dan membuka detailnya.
+              </p>
             </div>
-          ))}
-        </motion.div>
-      </section>
-
-      <section aria-labelledby="analytics-title" className={`${twoColumns} ${sectionSpacing}`}>
-        <motion.div {...reveal}>
-          <h2 id="analytics-title" className={headingStyle}>Baca pola trafik<br />setelah kunjungan.</h2>
-          <p className={bodyStyle}>
-            Bandingkan kunjungan dan sesi dalam 24 jam atau 7 hari. Lihat halaman teratas dan sumber rujukan untuk tiap proyek.
-          </p>
-        </motion.div>
-        <motion.div {...reveal}>
-          <TrafficPreview />
-        </motion.div>
+            <div className="my-auto"><EventSimulation /></div>
+          </article>
+          <article className={panelStyle}>
+            <div className="border-b border-border px-4 py-5 sm:px-6">
+              <h3 className="flex items-center gap-2 font-semibold"><Activity size={18} className="text-accent" aria-hidden="true" /> Analitik proyek</h3>
+              <p className="mt-2 text-sm leading-relaxed text-foreground-muted">
+                Bandingkan kunjungan dalam 24 jam atau 7 hari. Buka analitik untuk melihat sesi, halaman teratas, dan sumber rujukan.
+              </p>
+            </div>
+            <TrafficPreview />
+          </article>
+        </div>
       </section>
 
       <section aria-labelledby="deployment-title" className={sectionSpacing}>
-        <motion.h2 {...reveal} id="deployment-title" className={headingStyle}>
-          <span className="sm:hidden">Cloud atau Self-Hosted</span>
-          <span className="hidden sm:inline">Pilih cara menjalankan DioramaOps</span>
-        </motion.h2>
-        <motion.div {...reveal} className="mt-6 grid gap-4 sm:grid-cols-2 sm:gap-6">
+        <h2 id="deployment-title" className={headingStyle}>Cloud atau Self-Hosted</h2>
+        <div className="mt-5 grid gap-4 sm:mt-6 sm:grid-cols-2 lg:gap-6">
           <article className={`${panelStyle} flex flex-col items-start p-4 sm:p-6`}>
-            <h3 className="text-xl font-semibold sm:text-2xl">Cloud</h3>
-            <p className="mb-6 mt-2 max-w-lg text-sm leading-relaxed text-foreground-muted sm:text-base">
+            <h3 className="text-xl font-semibold">Cloud</h3>
+            <p className="mb-5 mt-2 max-w-lg text-sm leading-relaxed text-foreground-muted">
               Masuk dengan Google. Paket Gratis memantau hingga dua proyek dalam satu workspace.
             </p>
-            <a href="https://diorama-ops.engineroom.my.id/" className={`${landingButton} ${landingSecondary} ${landingFocus} mt-auto w-full sm:w-auto`}>
+            <a
+              href="https://diorama-ops.engineroom.my.id/"
+              className={`${landingButton} ${landingSecondary} mt-auto w-full sm:w-auto`}
+            >
               Buka DioramaOps Cloud
             </a>
           </article>
           <article className={`${panelStyle} flex flex-col items-start p-4 sm:p-6`}>
-            <h3 className="text-xl font-semibold sm:text-2xl">Self-Hosted</h3>
-            <p className="mb-6 mt-2 max-w-lg text-sm leading-relaxed text-foreground-muted sm:text-base">
+            <h3 className="text-xl font-semibold">Self-Hosted</h3>
+            <p className="mb-5 mt-2 max-w-lg text-sm leading-relaxed text-foreground-muted">
               Kelola server dan data sendiri. Setiap instance memantau satu proyek.
             </p>
             <LandingButton onClick={onSelfHostGuide} className="mt-auto w-full sm:w-auto">
               Buka panduan self-hosting
             </LandingButton>
           </article>
-        </motion.div>
+        </div>
       </section>
 
-      <section id="faq" aria-labelledby="faq-title" className={`${twoColumns} ${sectionSpacing} scroll-mt-4`}>
-        <motion.h2 {...reveal} id="faq-title" className={headingStyle}>Pertanyaan umum</motion.h2>
-        <motion.div {...reveal} className="grid gap-2">
+      <section id="faq" aria-labelledby="faq-title" className={`${sectionSpacing} grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12`}>
+        <h2 id="faq-title" className={headingStyle}>Pertanyaan umum</h2>
+        <div className="divide-y divide-border rounded-lg border border-border bg-surface-subtle">
           {questions.map(({ title, body }) => (
-            <details key={title} className="group rounded-lg border border-border bg-surface-subtle">
-              <summary className={`${landingFocus} flex min-h-[3.25rem] cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold hover:bg-surface [&::-webkit-details-marker]:hidden`}>
+            <details key={title} className="group">
+              <summary className="flex min-h-[3.25rem] cursor-pointer list-none items-center justify-between gap-3 rounded-md px-4 py-2.5 text-sm font-semibold hover:bg-surface [&::-webkit-details-marker]:hidden">
                 {title}
-                <Plus size={16} aria-hidden="true" className="shrink-0 text-foreground-muted group-open:rotate-45" />
+                <Plus size={17} aria-hidden="true" className="shrink-0 text-accent group-open:rotate-45" />
               </summary>
               <p className="max-w-2xl px-4 pb-4 text-sm leading-relaxed text-foreground-muted">{body}</p>
             </details>
           ))}
-        </motion.div>
-      </section>
-
-      <section aria-labelledby="start-title" className="pb-10 sm:pb-12">
-        <motion.div {...reveal} className={`${panelStyle} flex flex-col gap-5 px-4 py-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between`}>
-          <div>
-            <h2 id="start-title" className="text-2xl font-bold leading-tight tracking-tight sm:text-[2rem]">Pantau proyek pertamamu.</h2>
-            <p className="mt-2 text-sm leading-relaxed text-foreground-muted sm:text-base">
-              Tambahkan situs, lalu ambil cuplikan tracker dari proyekmu.
-            </p>
-          </div>
-          <LandingButton primary onClick={onPrimary} className="w-full shrink-0 sm:w-fit">{primaryLabel}</LandingButton>
-        </motion.div>
+        </div>
       </section>
     </main>
   );

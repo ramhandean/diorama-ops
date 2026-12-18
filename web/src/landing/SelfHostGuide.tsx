@@ -83,22 +83,22 @@ export const SelfHostGuide: React.FC<SelfHostGuideProps> = ({ isOpen, onClose, o
       onClick={onClose}
     >
       <div
-        className="flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-lg border border-[#394246] bg-[#1B2023] text-[#F1F4EF]"
+        className="flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-lg border border-border bg-surface text-foreground"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-[#394246] px-6 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-4">
           <div>
-            <h2 id="selfhost-modal-title" className="text-xl font-bold text-[#F1F4EF]">
+            <h2 id="selfhost-modal-title" className="text-xl font-bold text-foreground">
               Panduan self-hosting
             </h2>
-            <p className="mt-1 text-sm text-[#A5B0AC]">
+            <p className="mt-1 text-sm text-foreground-muted">
               Jalankan DioramaOps di server yang kamu kelola. Satu instance memantau satu proyek.
             </p>
           </div>
           <button
             onClick={onClose}
             aria-label="Tutup panduan self-hosting"
-            className="flex min-h-12 min-w-12 items-center justify-center rounded-md border border-[#394246] bg-[#161A1C] text-[#A5B0AC] hover:text-[#F1F4EF] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF]"
+            className="flex min-h-12 min-w-12 items-center justify-center rounded-md border border-border bg-surface-subtle text-foreground-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
           >
             <X className="h-4 w-4" />
           </button>
@@ -115,10 +115,10 @@ export const SelfHostGuide: React.FC<SelfHostGuideProps> = ({ isOpen, onClose, o
                     setActiveTab(tab);
                     setCopied(false);
                   }}
-                  className={`min-h-12 shrink-0 rounded-md border px-4 text-left text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF] ${
+                  className={`min-h-12 shrink-0 rounded-md border px-4 text-left text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus ${
                     active
-                      ? 'border-[#D9F485] bg-[#161A1C] text-[#D9F485]'
-                      : 'border-[#394246] bg-[#161A1C] text-[#A5B0AC] hover:text-[#F1F4EF]'
+                      ? 'border-accent bg-surface-subtle text-accent'
+                      : 'border-border bg-surface-subtle text-foreground-muted hover:text-foreground'
                   }`}
                 >
                   {GUIDE_CONTENT[tab].tabLabel}
@@ -127,11 +127,11 @@ export const SelfHostGuide: React.FC<SelfHostGuideProps> = ({ isOpen, onClose, o
             })}
           </nav>
 
-          <div className="flex flex-col justify-between rounded-lg border border-[#394246] bg-[#131619] p-5">
+          <div className="flex flex-col justify-between rounded-lg border border-border bg-background p-5">
             <div>
-              <h3 className="text-base font-semibold text-[#F1F4EF]">{content.title}</h3>
-              <p className="mt-1 text-sm text-[#A5B0AC]">{content.subtitle}</p>
-              <pre className="mt-4 overflow-x-auto rounded-md border border-[#394246] bg-[#161A1C] p-4 font-mono text-xs leading-relaxed text-[#F1F4EF]">
+              <h3 className="text-base font-semibold text-foreground">{content.title}</h3>
+              <p className="mt-1 text-sm text-foreground-muted">{content.subtitle}</p>
+              <pre className="mt-4 overflow-x-auto rounded-md border border-border bg-surface-subtle p-4 font-mono text-xs leading-relaxed text-foreground">
                 {content.code}
               </pre>
             </div>
@@ -139,7 +139,7 @@ export const SelfHostGuide: React.FC<SelfHostGuideProps> = ({ isOpen, onClose, o
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <button
                 onClick={handleCopy}
-                className="min-h-12 rounded-md bg-[#D9F485] px-5 text-sm font-semibold text-[#1B230C] hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF]"
+                className="min-h-12 rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
               >
                 {copied ? 'Perintah tersalin' : 'Salin perintah'}
               </button>
@@ -147,7 +147,7 @@ export const SelfHostGuide: React.FC<SelfHostGuideProps> = ({ isOpen, onClose, o
                 href="https://github.com/ramhandean/diorama-ops"
                 target="_blank"
                 rel="noreferrer"
-                className="min-h-12 inline-flex items-center rounded-md border border-[#394246] bg-[#1B2023] px-4 text-sm text-[#F1F4EF] hover:bg-[#161A1C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF]"
+                className="min-h-12 inline-flex items-center rounded-md border border-border bg-surface px-4 text-sm text-foreground hover:bg-surface-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
               >
                 Buka repositori
               </a>
@@ -157,7 +157,7 @@ export const SelfHostGuide: React.FC<SelfHostGuideProps> = ({ isOpen, onClose, o
                     onClose();
                     onOpenApp();
                   }}
-                  className="min-h-12 rounded-md border border-[#394246] bg-[#1B2023] px-4 text-sm text-[#F1F4EF] hover:bg-[#161A1C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF]"
+                  className="min-h-12 rounded-md border border-border bg-surface px-4 text-sm text-foreground hover:bg-surface-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
                 >
                   Masuk ke aplikasi
                 </button>
