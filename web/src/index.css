@@ -27,14 +27,36 @@
   :root {
     color-scheme: dark;
     font-family: Inter, system-ui, sans-serif;
+    --background: 9 9 11;
+    --surface: 24 24 27;
+    --surface-subtle: 17 17 19;
+    --surface-muted: 39 39 42;
+    --viewport: 9 9 11;
+    --border: 39 39 42;
+    --border-strong: 113 113 122;
+    --foreground: 250 250 250;
+    --foreground-muted: 161 161 170;
+    --foreground-dim: 155 155 165;
+    --accent: 96 165 250;
+    --primary: 59 130 246;
+    --primary-hover: 96 165 250;
+    --primary-foreground: 9 9 11;
+    --selected: 23 37 61;
+    --focus: 183 217 255;
+    --success: 169 216 171;
+    --warning: 255 213 138;
+    --danger: 255 174 168;
   }
   
   html, body, #root {
     width: 100%;
-    height: 100%;
     margin: 0;
     padding: 0;
-    overflow: hidden;
-    background-color: #131619;
+    background-color: rgb(var(--background));
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--focus));
+    outline-offset: 2px;
   }
 }

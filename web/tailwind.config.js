@@ -1,3 +1,5 @@
+const color = (token) => `rgb(var(--${token}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: ['class'],
@@ -12,32 +14,33 @@ export default {
         xs: '480px',
       },
       colors: {
-        background: '#131619',
+        background: color('background'),
         surface: {
-          DEFAULT: '#1B2023',
-          subtle: '#161A1C',
-          muted: '#18181c',
+          DEFAULT: color('surface'),
+          subtle: color('surface-subtle'),
+          muted: color('surface-muted'),
         },
+        viewport: color('viewport'),
         border: {
-          DEFAULT: '#394246',
-          subtle: '#18181b',
-          strong: '#687671',
+          DEFAULT: color('border'),
+          strong: color('border-strong'),
         },
         foreground: {
-          DEFAULT: '#F1F4EF',
-          muted: '#A5B0AC',
-          dim: '#71717a',
+          DEFAULT: color('foreground'),
+          muted: color('foreground-muted'),
+          dim: color('foreground-dim'),
         },
-        accent: {
-          DEFAULT: '#3b82f6',
-          hover: '#2563eb',
+        accent: color('accent'),
+        primary: {
+          DEFAULT: color('primary'),
+          hover: color('primary-hover'),
+          foreground: color('primary-foreground'),
         },
-        landing: {
-          signal: '#D9F485',
-          ink: '#1B230C',
-          selected: '#252D22',
-          focus: '#B7D9FF',
-        },
+        selected: color('selected'),
+        focus: color('focus'),
+        success: color('success'),
+        warning: color('warning'),
+        danger: color('danger'),
       },
       borderRadius: {
         lg: '0.5rem',
