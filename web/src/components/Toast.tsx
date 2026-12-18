@@ -60,16 +60,16 @@ const ToastItem: React.FC<ToastItemProps> = ({ toast, onDismiss }) => {
   return (
     <div
       role="alert"
-      className={`pointer-events-auto flex items-start space-x-3 p-3.5 rounded-xl bg-[#0e1017]/95 border ${borders[toast.type]} backdrop-blur-md shadow-lg text-xs text-zinc-200 transition-all duration-200 animate-in fade-in slide-in-from-bottom-2`}
+      className={`pointer-events-auto flex items-center gap-2 rounded-lg border ${borders[toast.type]} bg-surface px-3 py-2 text-xs text-foreground`}
     >
-      <div className="mt-0.5">{icons[toast.type]}</div>
-      <div className="flex-1 leading-relaxed font-medium text-zinc-100 break-words">
+      <div>{icons[toast.type]}</div>
+      <div className="flex-1 leading-relaxed font-medium text-foreground break-words">
         {toast.message}
       </div>
       <button
         onClick={() => onDismiss(toast.id)}
         aria-label="Tutup notifikasi"
-        className="p-1 -mr-1 -mt-1 text-zinc-500 hover:text-zinc-200 rounded-lg hover:bg-zinc-800/60 transition-colors focus:outline-none focus:ring-1 focus:ring-zinc-400"
+        className="grid size-11 shrink-0 place-items-center rounded-md text-foreground-dim transition-colors hover:bg-surface-muted hover:text-foreground"
       >
         <X className="w-3.5 h-3.5" />
       </button>

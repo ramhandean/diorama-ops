@@ -18,7 +18,7 @@ export function TenantDetailModal({ tenant, onClose }: TenantDetailModalProps) {
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
         <Dialog.Content aria-describedby={undefined}
-          className="fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border border-[#394246] bg-[#1B2023] p-6 text-[#F1F4EF]">
+          className="fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border border-border bg-surface p-6 text-foreground">
         <button
           onClick={onClose}
           className="absolute top-4 right-4 p-2 rounded-md hover:bg-surface-subtle text-foreground-dim hover:text-foreground transition-colors"
@@ -96,7 +96,7 @@ export function TenantDetailModal({ tenant, onClose }: TenantDetailModalProps) {
             href={tenant.url}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-center space-x-2 w-full px-4 py-2 rounded bg-accent hover:bg-accent-hover text-white text-sm font-medium transition-colors"
+            className="flex items-center justify-center space-x-2 min-h-11 w-full px-4 py-2 rounded-md bg-primary hover:bg-primary-hover text-primary-foreground text-sm font-medium transition-colors"
           >
             <span>Kunjungi Situs</span>
             <ExternalLink className="w-4 h-4" />

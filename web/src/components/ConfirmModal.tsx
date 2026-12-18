@@ -42,7 +42,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
       onClick={onCancel}
     >
       <div
-        className="relative w-full max-w-sm rounded-xl bg-[#0e1017] border border-zinc-800 p-5 text-zinc-100 shadow-xl space-y-4"
+        className="relative w-full max-w-sm rounded-lg bg-surface border border-border p-5 text-foreground space-y-4"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between">
@@ -57,13 +57,13 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           <button
             onClick={onCancel}
             aria-label="Tutup dialog"
-            className="p-1 text-zinc-500 hover:text-zinc-200 rounded-lg hover:bg-zinc-800 transition-colors focus:outline-none focus:ring-1 focus:ring-zinc-400"
+            className="p-1 text-foreground-dim hover:text-foreground rounded-lg hover:bg-surface-muted transition-colors focus:outline-none focus:ring-1 focus:ring-zinc-400"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <p className="text-xs text-zinc-300 leading-relaxed">
+        <p className="text-xs text-foreground leading-relaxed">
           {message}
         </p>
 
@@ -71,7 +71,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           <button
             type="button"
             onClick={onCancel}
-            className="min-h-[44px] px-3.5 py-2 rounded-lg border border-zinc-700/80 bg-zinc-900 hover:bg-zinc-800 text-xs font-medium text-zinc-300 transition-colors focus:outline-none focus:ring-1 focus:ring-zinc-400"
+            className="min-h-[44px] px-3.5 py-2 rounded-lg border border-border-strong/80 bg-surface-subtle hover:bg-surface-muted text-xs font-medium text-foreground transition-colors focus:outline-none focus:ring-1 focus:ring-zinc-400"
           >
             {cancelLabel}
           </button>
@@ -80,7 +80,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
             onClick={onConfirm}
             className={`min-h-[44px] px-4 py-2 rounded-lg text-xs font-medium transition-colors focus:outline-none focus:ring-2 ${
               isDestructive
-                ? 'bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white focus:ring-rose-400 shadow-md shadow-rose-950/30'
+                ? 'bg-danger text-primary-foreground hover:bg-danger/90 focus:ring-danger'
                 : 'bg-blue-600 hover:bg-blue-500 text-white focus:ring-blue-400'
             }`}
           >

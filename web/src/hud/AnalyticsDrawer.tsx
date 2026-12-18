@@ -114,23 +114,23 @@ export function AnalyticsDrawer({
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-[2px] animate-fade-in">
       <div
-        className="w-full max-w-xl h-full bg-[#131619] border-l border-[#394246] flex flex-col text-[#F1F4EF] overflow-hidden"
+        className="w-full max-w-xl h-full bg-background border-l border-border flex flex-col text-foreground overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drawer Header */}
-        <div className="p-4 border-b border-[#394246] flex items-center justify-between bg-[#1B2023]">
+        <div className="p-4 border-b border-border flex items-center justify-between bg-surface">
           <div className="flex items-center space-x-2.5">
-            <div className="w-7 h-7 rounded-md bg-[#161A1C] border border-[#394246] flex items-center justify-center text-[#D9F485]">
+            <div className="w-7 h-7 rounded-md bg-surface-subtle border border-border flex items-center justify-center text-accent">
               <BarChart2 className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-[#F1F4EF]">Analitik</h2>
-              <p className="text-[11px] text-[#A5B0AC]">Tayangan halaman dan sesi pengunjung</p>
+              <h2 className="text-sm font-semibold text-foreground">Analitik</h2>
+              <p className="text-[11px] text-foreground-muted">Tayangan halaman dan sesi pengunjung</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="min-h-10 min-w-10 p-1.5 rounded-md hover:bg-[#161A1C] text-[#A5B0AC] hover:text-[#F1F4EF] transition-colors flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF]"
+            className="min-h-10 min-w-10 p-1.5 rounded-md hover:bg-surface-subtle text-foreground-muted hover:text-foreground transition-colors flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
             aria-label="Tutup Analytics"
           >
             <X className="w-4 h-4" />
@@ -138,14 +138,14 @@ export function AnalyticsDrawer({
         </div>
 
         {/* Tenant Filter Selector */}
-        <div className="p-3 border-b border-[#394246] bg-[#131619] flex items-center justify-between gap-2 overflow-x-auto">
+        <div className="p-3 border-b border-border bg-background flex items-center justify-between gap-2 overflow-x-auto">
           <div className="flex shrink-0 items-center space-x-1">
             <button
               onClick={() => setSelectedTenantId('overview')}
-              className={`min-h-10 shrink-0 px-3 py-1 rounded-md text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF] ${
+              className={`min-h-10 shrink-0 px-3 py-1 rounded-md text-xs transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus ${
                 selectedTenantId === 'overview'
-                  ? 'bg-[#D9F485] text-[#1B230C] font-semibold'
-                  : 'text-[#A5B0AC] hover:text-[#F1F4EF] hover:bg-[#1B2023]'
+                  ? 'bg-primary text-primary-foreground font-semibold'
+                  : 'text-foreground-muted hover:text-foreground hover:bg-surface'
               }`}
             >
               Ringkasan
@@ -154,10 +154,10 @@ export function AnalyticsDrawer({
               <button
                 key={t.id}
                 onClick={() => setSelectedTenantId(t.id)}
-                className={`min-h-10 shrink-0 px-3 py-1 rounded-md text-xs transition-colors truncate max-w-[140px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF] ${
+                className={`min-h-10 shrink-0 px-3 py-1 rounded-md text-xs transition-colors truncate max-w-[140px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus ${
                   selectedTenantId === t.id
-                    ? 'bg-[#D9F485] text-[#1B230C] font-semibold'
-                    : 'text-[#A5B0AC] hover:text-[#F1F4EF] hover:bg-[#1B2023]'
+                    ? 'bg-primary text-primary-foreground font-semibold'
+                    : 'text-foreground-muted hover:text-foreground hover:bg-surface'
                 }`}
               >
                 {t.name}
@@ -166,11 +166,11 @@ export function AnalyticsDrawer({
           </div>
 
           {selectedTenantId !== 'overview' && (
-            <div className="flex shrink-0 items-center bg-zinc-900 rounded border border-zinc-800 p-0.5 text-xs">
+            <div className="flex shrink-0 items-center bg-surface-subtle rounded border border-border p-0.5 text-xs">
               <button
                 onClick={() => setRange('24h')}
                 className={`px-2 py-0.5 rounded ${
-                  range === '24h' ? 'bg-zinc-800 text-white font-medium' : 'text-foreground-muted'
+                  range === '24h' ? 'bg-surface-muted text-white font-medium' : 'text-foreground-muted'
                 }`}
               >
                 24h
@@ -178,7 +178,7 @@ export function AnalyticsDrawer({
               <button
                 onClick={() => setRange('7d')}
                 className={`px-2 py-0.5 rounded ${
-                  range === '7d' ? 'bg-zinc-800 text-white font-medium' : 'text-foreground-muted'
+                  range === '7d' ? 'bg-surface-muted text-white font-medium' : 'text-foreground-muted'
                 }`}
               >
                 7d
@@ -192,7 +192,7 @@ export function AnalyticsDrawer({
           {error ? (
             <div role="alert" className="grid gap-2 p-4">
               <p>Analitik gagal dimuat.</p>
-              <button className="min-h-12 rounded-md border border-[#687671]" onClick={() => setAttempt(value => value + 1)}>Coba lagi</button>
+              <button className="min-h-12 rounded-md border border-border-strong" onClick={() => setAttempt(value => value + 1)}>Coba lagi</button>
             </div>
           ) : loading ? (
             <div className="h-64 flex flex-col items-center justify-center text-xs text-foreground-muted">
@@ -203,7 +203,7 @@ export function AnalyticsDrawer({
             <>
               {/* Stat Cards 4-Grid */}
               <div className="grid grid-cols-2 gap-3">
-                <div className="p-3.5 rounded-lg bg-[#0c0c0f] border border-zinc-800">
+                <div className="p-3.5 rounded-lg bg-surface-subtle border border-border">
                   <div className="flex items-center space-x-2 text-foreground-muted text-xs mb-1">
                     <Users className="w-3.5 h-3.5 text-accent" />
                     <span>Live Visitors</span>
@@ -213,7 +213,7 @@ export function AnalyticsDrawer({
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-lg bg-[#0c0c0f] border border-zinc-800">
+                <div className="p-3.5 rounded-lg bg-surface-subtle border border-border">
                   <div className="flex items-center space-x-2 text-foreground-muted text-xs mb-1">
                     <Eye className="w-3.5 h-3.5 text-emerald-400" />
                     <span>Pageviews (24h)</span>
@@ -223,7 +223,7 @@ export function AnalyticsDrawer({
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-lg bg-[#0c0c0f] border border-zinc-800">
+                <div className="p-3.5 rounded-lg bg-surface-subtle border border-border">
                   <div className="flex items-center space-x-2 text-foreground-muted text-xs mb-1">
                     <TrendingUp className="w-3.5 h-3.5 text-blue-400" />
                     <span>Sessions (24h)</span>
@@ -233,7 +233,7 @@ export function AnalyticsDrawer({
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-lg bg-[#0c0c0f] border border-zinc-800">
+                <div className="p-3.5 rounded-lg bg-surface-subtle border border-border">
                   <div className="flex items-center space-x-2 text-foreground-muted text-xs mb-1">
                     <Clock className="w-3.5 h-3.5 text-amber-400" />
                     <span>Avg Dwell (24h)</span>
@@ -245,7 +245,7 @@ export function AnalyticsDrawer({
               </div>
 
               {/* 24h Area Chart */}
-              <div className="p-4 rounded-lg bg-[#0c0c0f] border border-zinc-800">
+              <div className="p-4 rounded-lg bg-surface-subtle border border-border">
                 <h3 className="text-xs font-semibold text-foreground mb-3 flex items-center space-x-1.5">
                   <span>Aktivitas Pengunjung (24 Jam Terakhir)</span>
                 </h3>
@@ -259,21 +259,21 @@ export function AnalyticsDrawer({
                       <AreaChart data={overview.hourly_points}>
                         <defs>
                           <linearGradient id="pvGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.4} />
-                            <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                            <stop offset="5%" stopColor="rgb(var(--accent))" stopOpacity={0.4} />
+                            <stop offset="95%" stopColor="rgb(var(--accent))" stopOpacity={0} />
                           </linearGradient>
                         </defs>
                         <XAxis
                           dataKey="label"
-                          stroke="#71717a"
+                          stroke="rgb(var(--foreground-dim))"
                           fontSize={10}
                           tickLine={false}
                         />
-                        <YAxis stroke="#71717a" fontSize={10} tickLine={false} />
+                        <YAxis stroke="rgb(var(--foreground-dim))" fontSize={10} tickLine={false} />
                         <Tooltip
                           contentStyle={{
-                            backgroundColor: '#121215',
-                            borderColor: '#27272a',
+                            backgroundColor: 'rgb(var(--surface))',
+                            borderColor: 'rgb(var(--border))',
                             borderRadius: '6px',
                             fontSize: '11px',
                           }}
@@ -281,7 +281,7 @@ export function AnalyticsDrawer({
                         <Area
                           type="monotone"
                           dataKey="pageviews"
-                          stroke="#3b82f6"
+                          stroke="rgb(var(--accent))"
                           fillOpacity={1}
                           fill="url(#pvGrad)"
                         />
@@ -293,12 +293,12 @@ export function AnalyticsDrawer({
             </>
           ) : tenantStats ? (
             <>
-              <dl className="grid grid-cols-1 gap-3 rounded-lg border border-[#394246] bg-[#1B2023] p-4 sm:grid-cols-3">
+              <dl className="grid grid-cols-1 gap-3 rounded-lg border border-border bg-surface p-4 sm:grid-cols-3">
                 <div><dt>Tayangan halaman</dt><dd>{tenantStats.total_pageviews}</dd></div>
                 <div><dt>Sesi</dt><dd>{tenantStats.total_sessions}</dd></div>
                 <div><dt>Estimasi durasi</dt><dd>{tenantStats.avg_dwell} dtk</dd></div>
               </dl>
-              <div className="p-4 rounded-lg bg-[#0c0c0f] border border-zinc-800">
+              <div className="p-4 rounded-lg bg-surface-subtle border border-border">
                 <h3 className="text-xs font-semibold text-foreground mb-3">
                   Aktivitas Traffic ({range})
                 </h3>
@@ -312,21 +312,21 @@ export function AnalyticsDrawer({
                       <AreaChart data={tenantStats.points}>
                         <defs>
                           <linearGradient id="tenantPvGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
-                            <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                            <stop offset="5%" stopColor="rgb(var(--success))" stopOpacity={0.4} />
+                            <stop offset="95%" stopColor="rgb(var(--success))" stopOpacity={0} />
                           </linearGradient>
                         </defs>
                         <XAxis
                           dataKey="label"
-                          stroke="#71717a"
+                          stroke="rgb(var(--foreground-dim))"
                           fontSize={10}
                           tickLine={false}
                         />
-                        <YAxis stroke="#71717a" fontSize={10} tickLine={false} />
+                        <YAxis stroke="rgb(var(--foreground-dim))" fontSize={10} tickLine={false} />
                         <Tooltip
                           contentStyle={{
-                            backgroundColor: '#0c0c0f',
-                            borderColor: '#27272a',
+                            backgroundColor: 'rgb(var(--surface))',
+                            borderColor: 'rgb(var(--border))',
                             borderRadius: '6px',
                             fontSize: '11px',
                           }}
@@ -334,7 +334,7 @@ export function AnalyticsDrawer({
                         <Area
                           type="monotone"
                           dataKey="pageviews"
-                          stroke="#10b981"
+                          stroke="rgb(var(--success))"
                           fillOpacity={1}
                           fill="url(#tenantPvGrad)"
                         />
@@ -347,7 +347,7 @@ export function AnalyticsDrawer({
               {/* Top Paths & Top Referrers Tables */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Top Paths */}
-                <div className="p-3.5 rounded-lg bg-[#0c0c0f] border border-zinc-800">
+                <div className="p-3.5 rounded-lg bg-surface-subtle border border-border">
                   <h4 className="text-xs font-semibold text-foreground mb-2 flex items-center space-x-1.5">
                     <Compass className="w-3.5 h-3.5 text-accent" />
                     <span>Halaman teratas · {range === '24h' ? 'Hari ini' : '7 hari'}</span>
@@ -361,7 +361,7 @@ export function AnalyticsDrawer({
                       {tenantStats.top_paths.map((p, i) => (
                         <div
                           key={i}
-                          className="flex items-center justify-between py-1 border-b border-zinc-800/60"
+                          className="flex items-center justify-between py-1 border-b border-border/60"
                         >
                           <span className="truncate max-w-[160px] text-foreground-muted font-mono text-[11px]">
                             {p.name}
@@ -374,7 +374,7 @@ export function AnalyticsDrawer({
                 </div>
 
                 {/* Top Referrers */}
-                <div className="p-3.5 rounded-lg bg-[#0c0c0f] border border-zinc-800">
+                <div className="p-3.5 rounded-lg bg-surface-subtle border border-border">
                   <h4 className="text-xs font-semibold text-foreground mb-2 flex items-center space-x-1.5">
                     <ArrowUpRight className="w-3.5 h-3.5 text-emerald-400" />
                     <span>Rujukan teratas · {range === '24h' ? 'Hari ini' : '7 hari'}</span>
@@ -388,7 +388,7 @@ export function AnalyticsDrawer({
                       {tenantStats.top_referrers.map((r, i) => (
                         <div
                           key={i}
-                          className="flex items-center justify-between py-1 border-b border-zinc-800/60"
+                          className="flex items-center justify-between py-1 border-b border-border/60"
                         >
                           <span className="truncate max-w-[160px] text-foreground-muted text-[11px]">
                             {r.name}

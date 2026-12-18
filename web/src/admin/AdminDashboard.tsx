@@ -428,7 +428,7 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
   if (!isAuthenticated) {
     return (
       <div className="w-full h-full flex items-center justify-center p-4 bg-background text-foreground">
-        <div className="w-full max-w-sm p-6 rounded-lg bg-surface border border-border shadow-xl">
+        <div className="w-full max-w-sm p-6 rounded-lg bg-surface border border-border">
           <div className="flex items-center space-x-2.5 mb-4">
             <div className="w-8 h-8 rounded bg-surface-subtle border border-accent/40 flex items-center justify-center text-accent">
               <Shield className="w-4 h-4" />
@@ -450,7 +450,7 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
                 value={tokenInput}
                 onChange={(e) => setTokenInput(e.target.value)}
                 placeholder="Masukkan kode rahasia..."
-                className="w-full px-3 py-2 rounded bg-surface-subtle border border-border text-sm text-foreground focus:outline-none focus:border-accent"
+                className="min-h-11 w-full rounded-md border border-border-strong bg-surface-subtle px-3 text-sm text-foreground"
                 autoFocus
               />
             </div>
@@ -468,7 +468,7 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 rounded bg-landing-signal hover:brightness-95 text-landing-ink text-xs font-medium transition-colors"
+                className="min-h-11 px-4 py-2 rounded bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-medium transition-colors"
               >
                 Masuk
               </button>
@@ -492,7 +492,7 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
-          <div className="w-8 h-8 rounded-lg bg-[#161A1C] border border-[#394246] flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-surface-subtle border border-border flex items-center justify-center shrink-0">
             <Logo size={22} glow={false} />
           </div>
           <div className="min-w-0">
@@ -541,10 +541,10 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
           <button
             onClick={handleOpenCreate}
             disabled={isSelfHostedLimitReached}
-            className={`min-h-12 flex items-center space-x-1.5 px-3.5 py-2 rounded-md text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF] ${
+            className={`min-h-12 flex items-center space-x-1.5 px-3.5 py-2 rounded-md text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus ${
               isSelfHostedLimitReached
-                ? 'bg-[#2E3536] text-[#A5B0AC] border border-[#394246] cursor-not-allowed'
-                : 'bg-[#D9F485] hover:bg-[#E6FAAA] text-[#1B230C]'
+                ? 'bg-surface-muted text-foreground-muted border border-border cursor-not-allowed'
+                : 'bg-primary hover:bg-primary-hover text-primary-foreground'
             }`}
             title={
               isSelfHostedLimitReached
@@ -605,7 +605,7 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
             <div className="flex items-center space-x-3">
               <button
                 onClick={handleOpenCreate}
-                className="px-3 py-1.5 rounded bg-landing-signal hover:brightness-95 text-landing-ink text-xs font-medium flex items-center space-x-1.5 transition-colors"
+                className="px-3 py-1.5 rounded bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-medium flex items-center space-x-1.5 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Tambah Project Manual</span>
@@ -629,7 +629,7 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
                 return (
                   <div
                     key={t.id}
-                    className="p-4 rounded-xl bg-surface border border-border space-y-3.5 shadow-sm"
+                    className="p-4 rounded-xl bg-surface border border-border space-y-3.5"
                   >
                     {/* Header: Avatar, Name, Status */}
                     <div className="flex items-start justify-between gap-2">
@@ -938,9 +938,9 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
       <Dialog.Root open={editModalOpen && !loading && !errorMsg && (isEditing || !isSelfHostedLimitReached)} onOpenChange={open => { if (!open && !saving) closeEditModal(); }}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border border-[#394246] bg-[#1B2023] p-6 text-[#F1F4EF]">
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border border-border bg-surface p-6 text-foreground">
             <Dialog.Title className="text-2xl font-bold">{isEditing ? 'Edit proyek' : 'Tambah proyek'}</Dialog.Title>
-            <Dialog.Description className="mb-6 mt-2 text-sm text-[#A5B0AC]">Atur situs, origin yang diizinkan, dan tampilan di kanvas.</Dialog.Description>
+            <Dialog.Description className="mb-6 mt-2 text-sm text-foreground-muted">Atur situs, origin yang diizinkan, dan tampilan di kanvas.</Dialog.Description>
             <form onSubmit={handleSaveTenant} className="space-y-3.5 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -1007,8 +1007,8 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
                         title={p.label}
                         className={`w-4 h-4 rounded-full border transition-transform hover:scale-110 ${
                           formData.accent.toLowerCase() === p.hex.toLowerCase()
-                            ? 'ring-2 ring-white/60 ring-offset-1 ring-offset-zinc-900 border-white'
-                            : 'border-zinc-700/60'
+                            ? 'ring-2 ring-white/60 ring-offset-1 ring-offset-surface-subtle border-white'
+                            : 'border-border-strong/60'
                         }`}
                         style={{ backgroundColor: p.hex }}
                       />
@@ -1091,10 +1091,10 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
                 </div>
               </div>
 
-              {saveError && <p role="alert" className="text-sm text-[#FFAEA8]">{saveError}</p>}
+              {saveError && <p role="alert" className="text-sm text-danger">{saveError}</p>}
               <div className="flex flex-wrap justify-end gap-2">
-                <button type="button" disabled={saving} onClick={closeEditModal} className="min-h-12 rounded-md border border-[#687671] px-4">Batal</button>
-                <button type="submit" disabled={saving} className="min-h-12 rounded-md bg-[#D9F485] px-4 font-semibold text-[#1B230C] disabled:opacity-60">
+                <button type="button" disabled={saving} onClick={closeEditModal} className="min-h-12 rounded-md border border-border-strong px-4">Batal</button>
+                <button type="submit" disabled={saving} className="min-h-12 rounded-md bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-60">
                   {saving ? 'Menyimpan…' : isEditing ? 'Simpan proyek' : 'Simpan dan lanjutkan'}
                 </button>
               </div>
@@ -1110,7 +1110,7 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
           onClick={closeUploadModal}
         >
           <div
-            className="w-full max-w-md p-6 rounded-xl bg-[#0e1017] border border-zinc-800 text-foreground shadow-2xl"
+            className="w-full max-w-md p-6 rounded-xl bg-surface border border-border text-foreground"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">
@@ -1156,7 +1156,7 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
                   className={`relative border-2 border-dashed rounded-xl p-5 text-center transition-all cursor-pointer ${
                     isDragging
                       ? 'border-accent bg-accent/10'
-                      : 'border-zinc-700/80 bg-zinc-900/50 hover:border-zinc-500 hover:bg-zinc-900/80'
+                      : 'border-border-strong/80 bg-surface-subtle/50 hover:border-zinc-500 hover:bg-surface-subtle/80'
                   }`}
                 >
                   <input
@@ -1182,7 +1182,7 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
                         <img
                           src={filePreview}
                           alt="Preview"
-                          className="w-12 h-12 object-contain rounded-lg border border-zinc-800 bg-zinc-950 p-1"
+                          className="w-12 h-12 object-contain rounded-lg border border-border bg-background p-1"
                         />
                       ) : (
                         <UploadCloud className="w-8 h-8 text-accent mx-auto" />
@@ -1222,7 +1222,7 @@ Catatan: Pastikan domain website sudah terdaftar di allowlist origin DioramaOps.
                 <button
                   type="submit"
                   disabled={!selectedFile}
-                  className="px-4 py-1.5 rounded bg-landing-signal hover:brightness-95 text-landing-ink font-medium disabled:opacity-50"
+                  className="px-4 py-1.5 rounded bg-primary hover:bg-primary-hover text-primary-foreground font-medium disabled:opacity-50"
                 >
                   Upload & Pasang
                 </button>

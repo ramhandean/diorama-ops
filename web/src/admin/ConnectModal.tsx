@@ -73,9 +73,9 @@ export const ConnectModal: React.FC<ConnectModalProps> = ({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
         <Dialog.Content aria-describedby={undefined}
-          className="fixed left-1/2 top-1/2 z-50 flex max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg border border-[#394246] bg-[#1B2023] text-left">
+          className="fixed left-1/2 top-1/2 z-50 flex max-h-[90dvh] w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg border border-border bg-surface text-left">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#394246] bg-[#161A1C]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-surface-subtle">
           <div className="flex items-center space-x-3 min-w-0">
             <TenantAvatar
               id={tenant.id}
@@ -87,10 +87,10 @@ export const ConnectModal: React.FC<ConnectModalProps> = ({
             />
             <div className="min-w-0">
               <div className="flex items-center space-x-2 truncate">
-                <Dialog.Title className="text-sm font-semibold text-[#F1F4EF] sm:text-base">
+                <Dialog.Title className="text-sm font-semibold text-foreground sm:text-base">
                   Pasang tracker · {tenant.name}
                 </Dialog.Title>
-                <span className="text-[10px] text-zinc-400 font-mono px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800">
+                <span className="text-[10px] text-foreground-muted font-mono px-1.5 py-0.5 rounded bg-surface-subtle border border-border">
                   {tenant.id}
                 </span>
               </div>
@@ -98,7 +98,7 @@ export const ConnectModal: React.FC<ConnectModalProps> = ({
                 href={tenant.url}
                 target="_blank"
                 rel="noreferrer"
-                className="text-xs text-zinc-400 hover:text-blue-400 flex items-center space-x-1 truncate mt-0.5"
+                className="text-xs text-foreground-muted hover:text-blue-400 flex items-center space-x-1 truncate mt-0.5"
               >
                 <span className="truncate">{tenant.url}</span>
                 <ExternalLink className="w-3 h-3 shrink-0" />
@@ -108,7 +108,7 @@ export const ConnectModal: React.FC<ConnectModalProps> = ({
 
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white flex items-center justify-center transition-colors shrink-0 ml-2"
+            className="w-8 h-8 rounded-lg hover:bg-surface-muted text-foreground-muted hover:text-white flex items-center justify-center transition-colors shrink-0 ml-2"
             aria-label="Tutup modal"
           >
             <X className="w-4 h-4" />
@@ -116,25 +116,25 @@ export const ConnectModal: React.FC<ConnectModalProps> = ({
         </div>
 
         {/* Content Body */}
-        <div className="p-5 overflow-y-auto space-y-6 text-xs text-[#F1F4EF]">
+        <div className="p-5 overflow-y-auto space-y-6 text-xs text-foreground">
           {/* Site Key Quick Bar */}
-          <div className="p-3 rounded-lg bg-[#161A1C] border border-[#394246] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="p-3 rounded-lg bg-surface-subtle border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="min-w-0 space-y-0.5">
-              <span className="text-[11px] text-[#A5B0AC] font-medium">Public Site Key Project:</span>
-              <div className="font-mono text-xs text-[#F1F4EF] select-all break-all">{siteKey || 'n/a'}</div>
+              <span className="text-[11px] text-foreground-muted font-medium">Public Site Key Project:</span>
+              <div className="font-mono text-xs text-foreground select-all break-all">{siteKey || 'n/a'}</div>
             </div>
             <button
               onClick={() => onCopySiteKey(tenant)}
-              className="min-h-12 px-3 py-1.5 rounded-md bg-[#1B2023] hover:bg-[#131619] border border-[#687671] text-[#F1F4EF] text-xs font-medium flex items-center justify-center space-x-1.5 transition-colors shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF]"
+              className="min-h-12 px-3 py-1.5 rounded-md bg-surface hover:bg-background border border-border-strong text-foreground text-xs font-medium flex items-center justify-center space-x-1.5 transition-colors shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
             >
               {keyCopied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-[#A9D8AB]" />
-                  <span className="text-[#A9D8AB]">Site Key Disalin</span>
+                  <Check className="w-3.5 h-3.5 text-success" />
+                  <span className="text-success">Site Key Disalin</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5 text-[#A5B0AC]" />
+                  <Copy className="w-3.5 h-3.5 text-foreground-muted" />
                   <span>Salin Site Key</span>
                 </>
               )}
@@ -142,30 +142,30 @@ export const ConnectModal: React.FC<ConnectModalProps> = ({
           </div>
 
           {/* Tracker Integration Tabs */}
-          <div className="p-4 rounded-lg bg-[#161A1C] border border-[#394246] space-y-3">
+          <div className="p-4 rounded-lg bg-surface-subtle border border-border space-y-3">
             <div className="flex items-center space-x-2">
-              <div className="p-1.5 rounded-md bg-[#1B2023] border border-[#394246] text-[#B7D9FF]">
+              <div className="p-1.5 rounded-md bg-surface border border-border text-focus">
                 <Code2 className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="font-semibold text-xs sm:text-sm text-[#F1F4EF]">
+                <h3 className="font-semibold text-xs sm:text-sm text-foreground">
                   Pasang kode tracker
                 </h3>
-                <p className="text-[11px] text-[#A5B0AC]">Pilih framework atau salin instruksi untuk asisten coding.</p>
+                <p className="text-[11px] text-foreground-muted">Pilih framework atau salin instruksi untuk asisten coding.</p>
               </div>
             </div>
 
             {/* Framework Tabs */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-b border-[#394246] pb-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-b border-border pb-2.5">
               <div className="flex flex-wrap items-center gap-1.5">
                 {(['html', 'nextjs', 'vue', 'ai'] as FrameworkTab[]).map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
-                    className={`min-h-12 px-3 py-1.5 rounded-md text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF] ${
+                    className={`min-h-12 px-3 py-1.5 rounded-md text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus ${
                       activeTab === tab
-                        ? 'bg-[#D9F485] text-[#1B230C] font-semibold'
-                        : 'text-[#A5B0AC] hover:text-[#F1F4EF] hover:bg-[#1B2023]'
+                        ? 'bg-primary text-primary-foreground font-semibold'
+                        : 'text-foreground-muted hover:text-foreground hover:bg-surface'
                     }`}
                   >
                     {tab === 'html' ? 'HTML / Astro' : tab === 'nextjs' ? 'Next.js' : tab === 'vue' ? 'Nuxt / Vue 3' : 'Asisten coding'}
@@ -176,12 +176,12 @@ export const ConnectModal: React.FC<ConnectModalProps> = ({
               {activeTab !== 'ai' && (
                 <button
                   onClick={handleCopySnippet}
-                  className="min-h-12 px-3 py-1 rounded-md bg-[#1B2023] hover:bg-[#131619] border border-[#687671] text-[#F1F4EF] text-xs flex items-center space-x-1.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF]"
+                  className="min-h-12 px-3 py-1 rounded-md bg-surface hover:bg-background border border-border-strong text-foreground text-xs flex items-center space-x-1.5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
                 >
                   {snippetCopied ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-[#A9D8AB]" />
-                      <span className="text-[#A9D8AB]">Disalin</span>
+                      <Check className="w-3.5 h-3.5 text-success" />
+                      <span className="text-success">Disalin</span>
                     </>
                   ) : (
                     <>
@@ -195,12 +195,12 @@ export const ConnectModal: React.FC<ConnectModalProps> = ({
 
             {activeTab === 'ai' ? (
               <div className="space-y-3 pt-1">
-                <p className="text-xs text-[#A5B0AC]">
+                <p className="text-xs text-foreground-muted">
                   Salin instruksi ini dan tempelkan ke asisten coding (Cursor, Claude Code, Copilot, atau ChatGPT) untuk memasang tracker secara manual.
                 </p>
                 <button
                   onClick={() => onCopyPrompt(tenant)}
-                  className="w-full min-h-12 px-4 py-2.5 rounded-md bg-[#D9F485] hover:bg-[#E6FAAA] text-[#1B230C] font-semibold text-xs flex items-center justify-center space-x-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF]"
+                  className="w-full min-h-12 px-4 py-2.5 rounded-md bg-primary hover:bg-primary-hover text-primary-foreground font-semibold text-xs flex items-center justify-center space-x-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
                 >
                   {promptCopied ? (
                     <>
@@ -218,26 +218,26 @@ export const ConnectModal: React.FC<ConnectModalProps> = ({
             ) : (
               <>
                 {/* Code Snippet Box */}
-                <pre className="p-3.5 rounded-md bg-[#131619] border border-[#394246] font-mono text-[11px] text-[#F1F4EF] overflow-x-auto leading-relaxed">
+                <pre className="p-3.5 rounded-md bg-background border border-border font-mono text-[11px] text-foreground overflow-x-auto leading-relaxed">
                   {snippets[activeTab].code}
                 </pre>
-                <p className="text-[11px] text-[#A5B0AC]">{snippets[activeTab].desc}</p>
+                <p className="text-[11px] text-foreground-muted">{snippets[activeTab].desc}</p>
               </>
             )}
           </div>
 
-          {copyError && <p role="alert" className="text-sm text-[#FFAEA8]">Kode gagal disalin. Pilih dan salin kode secara manual.</p>}
-          <section className="space-y-3 rounded-lg border border-[#394246] bg-[#1B2023] p-4">
+          {copyError && <p role="alert" className="text-sm text-danger">Kode gagal disalin. Pilih dan salin kode secara manual.</p>}
+          <section className="space-y-3 rounded-lg border border-border bg-surface p-4">
             <h3 className="text-sm font-semibold">Hubungkan tracker</h3>
-            <p className="text-sm text-[#A5B0AC]">Pasang kode, deploy, lalu buka situs dari origin yang terdaftar.</p>
+            <p className="text-sm text-foreground-muted">Pasang kode, deploy, lalu buka situs dari origin yang terdaftar.</p>
           </section>
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-[#394246] bg-[#161A1C] flex items-center justify-end">
+        <div className="px-5 py-3 border-t border-border bg-surface-subtle flex items-center justify-end">
           <button
             onClick={onClose}
-            className="min-h-12 px-4 py-2 rounded-md bg-[#1B2023] hover:bg-[#131619] border border-[#687671] text-[#F1F4EF] text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B7D9FF]"
+            className="min-h-12 px-4 py-2 rounded-md bg-surface hover:bg-background border border-border-strong text-foreground text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus"
           >
             Selesai
           </button>
